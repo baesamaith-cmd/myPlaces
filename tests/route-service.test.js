@@ -35,6 +35,16 @@ test('never returns upstream error details or credentials', async () => {
   assert.doesNotMatch(await response.text(), /private-token/);
 });
 
+test('accepts documented local development origins and rejects other origins', async () => {
+  const handler = createHandler({ env: { ONEMAP_TOKEN: 'test' }, fetcher: async () => Response.json({ plan: {} }) });
+  for (const site of ['http://localhost:8000', 'http://127.0.0.1:8000']) {
+    const response = await handler(request(body, site));
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('access-control-allow-origin'), site);
+  }
+  assert.equal((await handler(request(body, 'http://localhost:8001'))).status, 403);
+});
+
 test('renews a rejected cached token once when account credentials are configured', async () => {
   let tokenRequests = 0, routeRequests = 0;
   const fetcher = async url => {

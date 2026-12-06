@@ -1,4 +1,4 @@
-const allowedOrigins = new Set(['https://baesamaith-cmd.github.io', 'http://127.0.0.1:8771']);
+const allowedOrigins = new Set(['https://baesamaith-cmd.github.io', 'http://127.0.0.1:8771', 'http://localhost:8000', 'http://127.0.0.1:8000']);
 
 export function createHandler({ env = process.env, fetcher = fetch, now = () => Date.now() } = {}) {
   let token = '', expires = 0, pending;
