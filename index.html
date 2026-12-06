@@ -32,8 +32,8 @@
         <section id="entryGateSection" class="panel entry-gate-card">
           <h1 data-i18n-key="entryTitle">어떻게 시작할까요?</h1>
           <div class="entry-actions">
-            <button id="enterBrowseButton" type="button" class="primary-button" data-i18n-key="enterBrowse">🔍 등록된 장소 보기</button>
-            <button id="enterRegisterButton" type="button" class="secondary-button" data-i18n-key="enterRegister">📸 내 장소 등록하기</button>
+            <button id="enterBrowseButton" type="button" class="primary-button" data-i18n-key="enterBrowse">등록된 장소 보기</button>
+            <button id="enterRegisterButton" type="button" class="secondary-button" data-i18n-key="enterRegister">내 장소 등록하기</button>
           </div>
         </section>
         <div id="registerSection" hidden>
@@ -167,9 +167,9 @@
           <div class="mode-bar"><button id="backToEntryButton" type="button" class="secondary-button back-to-entry" data-i18n-key="backToEntry">← 처음으로</button><button id="switchToRegisterButton" type="button" class="secondary-button" data-i18n-key="switchRegister">내 장소 등록하기</button></div>
           <section id="browseFilterPanel" class="panel filter-panel">
             <div id="filterModeGroup" class="filter-group" role="group" aria-label="Filter mode">
-              <button type="button" class="secondary-button active" data-filter-mode="all" aria-pressed="true" data-i18n-key="filterAll">전체 · 키워드</button><button type="button" class="secondary-button" data-filter-mode="radius" aria-pressed="false" data-i18n-key="filterRadius">📏 거리 반경</button><button type="button" class="secondary-button" data-filter-mode="transit" aria-pressed="false" data-i18n-key="filterTransit">🚌 환승 없는 직통</button>
+              <button type="button" class="secondary-button active" data-filter-mode="all" aria-pressed="true" data-i18n-key="filterAll">전체 · 키워드</button><button type="button" class="secondary-button" data-filter-mode="radius" aria-pressed="false" data-i18n-key="filterRadius">거리 반경</button><button type="button" class="secondary-button" data-filter-mode="transit" aria-pressed="false" data-i18n-key="filterTransit">환승 없는 직통</button>
             </div>
-            <div id="originControlGroup" hidden><div class="filter-group" role="group" aria-label="Origin"><button type="button" class="secondary-button active" data-origin-mode="gps" aria-pressed="true" data-i18n-key="originGps">📍 내 현재 위치</button><button type="button" class="secondary-button" data-origin-mode="hub" aria-pressed="false" data-i18n-key="originHub">🎯 지역 / 지도 기준</button></div>
+            <div id="originControlGroup" hidden><div class="filter-group" role="group" aria-label="Origin"><button type="button" class="secondary-button active" data-origin-mode="gps" aria-pressed="true" data-i18n-key="originGps">내 현재 위치</button><button type="button" class="secondary-button" data-origin-mode="hub" aria-pressed="false" data-i18n-key="originHub">지역 · 지도 기준</button></div>
               <select id="originHubSelect" aria-label="Origin area" hidden><option value="1.2764,103.8457" data-i18n-key="hubTanjong">탄종파가 · 차이나타운</option><option value="1.3048,103.8318" data-i18n-key="hubOrchard">오차드</option><option value="1.3005,103.8560" data-i18n-key="hubBugis">부기스</option><option value="1.2834,103.8607" data-i18n-key="hubMarina">마리나베이</option><option value="1.3177,103.8926" data-i18n-key="hubPaya">파야레바</option><option value="1.3691,103.8454" data-i18n-key="hubAng">앙모키오</option><option value="1.3329,103.7436" data-i18n-key="hubJurong">주롱 이스트</option><option value="map-center" data-i18n-key="hubMap">현재 지도 중심</option></select>
             </div>
             <div id="radiusOptionsGroup" hidden><select id="nearbyRadiusSelect" aria-label="검색 반경" data-i18n-aria-label="nearbyRadius"><option value="500">500m</option><option value="1000" selected>1km</option><option value="2000">2km</option><option value="3000">3km</option><option value="5000">5km</option><option value="10000">10km</option></select></div>

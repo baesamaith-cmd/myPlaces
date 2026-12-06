@@ -17,7 +17,7 @@ const DEFAULT_ZOOM = 12;
 
 const translations = {
   ko: {
-    entryTitle: '어떻게 시작할까요?', enterBrowse: '🔍 등록된 장소 보기', enterRegister: '📸 내 장소 등록하기', backToEntry: '← 처음으로', switchBrowse: '등록된 장소 보기', switchRegister: '내 장소 등록하기', filterAll: '전체 · 키워드', filterRadius: '📏 거리 반경', filterTransit: '🚌 환승 없는 직통', originGps: '📍 내 현재 위치', originHub: '🎯 지역 / 지도 기준', hubTanjong: '탄종파가 · 차이나타운', hubOrchard: '오차드', hubBugis: '부기스', hubMarina: '마리나베이', hubPaya: '파야레바', hubAng: '앙모키오', hubJurong: '주롱 이스트', hubMap: '현재 지도 중심', applyBrowse: '필터 적용해서 지도와 보기', showAll: '전체 장소 바로 보기', collapseResults: '목록·지도 닫기', browseLoading: '위치와 데이터를 확인 중…', browseError: '위치를 확인할 수 없습니다. 🎯 지역 / 지도 기준으로 전환하거나 다시 시도해 주세요.', browseTransitError: '교통 데이터를 불러올 수 없습니다. 다시 시도해 주세요.',
+    entryTitle: '어떻게 시작할까요?', enterBrowse: '등록된 장소 보기', enterRegister: '내 장소 등록하기', backToEntry: '← 처음으로', switchBrowse: '등록된 장소 보기', switchRegister: '내 장소 등록하기', filterAll: '전체 · 키워드', filterRadius: '거리 반경', filterTransit: '환승 없는 직통', originGps: '내 현재 위치', originHub: '지역 · 지도 기준', hubTanjong: '탄종파가 · 차이나타운', hubOrchard: '오차드', hubBugis: '부기스', hubMarina: '마리나베이', hubPaya: '파야레바', hubAng: '앙모키오', hubJurong: '주롱 이스트', hubMap: '현재 지도 중심', applyBrowse: '필터 적용해서 지도와 보기', showAll: '전체 장소 바로 보기', collapseResults: '목록·지도 닫기', browseLoading: '위치와 데이터를 확인 중…', browseError: '위치를 확인할 수 없습니다. 지역 · 지도 기준으로 전환하거나 다시 시도해 주세요.', browseTransitError: '교통 데이터를 불러올 수 없습니다. 다시 시도해 주세요.',
     heroChip: '싱가포르 맛집 지도',
     heroTitle: '맛집 캡처를 지도에 바로 저장하기',
     heroSubtitle: '스크린샷 업로드 → 글자 인식 → 주소 확인 → 저장',
@@ -49,8 +49,8 @@ const translations = {
     sortDefault: '기본순',
     sortRating: '평점 높은순',
     sortReviews: '리뷰 많은순',
-    transitTitle: '환승 0회 직통 (싱가포르 버스·MRT)', transitLocate: '🚌 내 위치 직통', transitCenter: '🎯 지도 중심 직통', transitMode: '교통 수단', transitTime: '이동 시간', transitAll: '전체', transitBus: '버스', transitRail: 'MRT·LRT', transit15: '15분 이내', transit20: '20분 이내', transit30: '30분 이내', transit45: '45분 이내', transitUnlimited: '전체 직통', sortDuration: '이동시간 짧은순', transitLoading: '교통 데이터와 위치를 확인 중…', transitError: '위치 또는 교통 데이터를 확인할 수 없습니다. 지도 중심 직통을 이용하거나 다시 시도해 주세요.', transitActive: '환승 없는 직통 · {count}개', transitEmpty: '조건에 맞는 직통 맛집이 없습니다', transitEmptyBody: '시간을 늘리거나 다른 출발지를 선택해 보세요.', transitBadge: '{icon} {line}{suffix} 직통 · 약 {minutes}분 ({stops}정거장 · 도보 {walk}m)', transitHint: '{board} 승차 → {alight} 하차', transitAltLines: '다른 직통: {lines}',
-    sortDistance: '거리 가까운순', nearbyLocate: '📍 내 위치 주변', nearbyCenter: '🎯 지도 중심 주변', nearbyClear: '해제', nearbyRadius: '검색 반경',
+    transitTitle: '환승 0회 직통 (싱가포르 버스·MRT)', transitLocate: '내 위치 직통', transitCenter: '지도 중심 직통', transitMode: '교통 수단', transitTime: '이동 시간', transitAll: '전체', transitBus: '버스', transitRail: 'MRT·LRT', transit15: '15분 이내', transit20: '20분 이내', transit30: '30분 이내', transit45: '45분 이내', transitUnlimited: '전체 직통', sortDuration: '이동시간 짧은순', transitLoading: '교통 데이터와 위치를 확인 중…', transitError: '위치 또는 교통 데이터를 확인할 수 없습니다. 지도 중심 직통을 이용하거나 다시 시도해 주세요.', transitActive: '환승 없는 직통 · {count}개', transitEmpty: '조건에 맞는 직통 맛집이 없습니다', transitEmptyBody: '시간을 늘리거나 다른 출발지를 선택해 보세요.', transitBadge: '{icon} {line}{suffix} 직통 · 약 {minutes}분 ({stops}정거장 · 도보 {walk}m)', transitHint: '{board} 승차 → {alight} 하차', transitAltLines: '다른 직통: {lines}',
+    sortDistance: '거리 가까운순', nearbyLocate: '내 위치 주변', nearbyCenter: '지도 중심 주변', nearbyClear: '해제', nearbyRadius: '검색 반경',
     nearbyLoading: '위치 확인 중…',
     nearbyGps: '현재 위치 기준 반경 {radius} · {count}개',
     nearbyCenterActive: '선택한 출발지 기준 반경 {radius} · {count}개',
@@ -126,7 +126,7 @@ const translations = {
     languageToggleAriaLabel: '한/영 전환',
   },
   en: {
-    entryTitle: 'How would you like to start?', enterBrowse: '🔍 Browse saved places', enterRegister: '📸 Register my place', backToEntry: '← Back to start', switchBrowse: 'Browse saved places', switchRegister: 'Register my place', filterAll: 'All · Keyword', filterRadius: '📏 Distance radius', filterTransit: '🚌 Direct transit', originGps: '📍 My location', originHub: '🎯 Pick area / map', hubTanjong: 'Tanjong Pagar', hubOrchard: 'Orchard', hubBugis: 'Bugis', hubMarina: 'Marina Bay', hubPaya: 'Paya Lebar', hubAng: 'Ang Mo Kio', hubJurong: 'Jurong East', hubMap: 'Map center', applyBrowse: 'Apply filter & view on map', showAll: 'Show all places', collapseResults: 'Close list & map', browseLoading: 'Checking location and data…', browseError: 'Location unavailable. Switch to 🎯 Pick area / map or try again.', browseTransitError: 'Could not load transit data. Please try again.',
+    entryTitle: 'How would you like to start?', enterBrowse: 'Browse saved places', enterRegister: 'Register a place', backToEntry: '← Back to start', switchBrowse: 'Browse saved places', switchRegister: 'Register a place', filterAll: 'All · Keyword', filterRadius: 'Distance radius', filterTransit: 'Direct transit', originGps: 'My location', originHub: 'Area / Map', hubTanjong: 'Tanjong Pagar', hubOrchard: 'Orchard', hubBugis: 'Bugis', hubMarina: 'Marina Bay', hubPaya: 'Paya Lebar', hubAng: 'Ang Mo Kio', hubJurong: 'Jurong East', hubMap: 'Map center', applyBrowse: 'Apply filter & view on map', showAll: 'Show all places', collapseResults: 'Close list & map', browseLoading: 'Checking location and data…', browseError: 'Location unavailable. Switch to Area / Map or try again.', browseTransitError: 'Could not load transit data. Please try again.',
     heroChip: 'Singapore Food Map',
     heroTitle: 'Save screenshot finds to your map',
     heroSubtitle: 'Upload a screenshot → read the text → check the address → save',
@@ -158,8 +158,8 @@ const translations = {
     sortDefault: 'Default',
     sortRating: 'Highest rated',
     sortReviews: 'Most reviews',
-    transitTitle: 'Direct transit (0 transfers)', transitLocate: '🚌 Direct from me', transitCenter: '🎯 Direct from center', transitMode: 'Transit mode', transitTime: 'Travel time', transitAll: 'All', transitBus: 'Bus', transitRail: 'MRT·LRT', transit15: 'Within 15 min', transit20: 'Within 20 min', transit30: 'Within 30 min', transit45: 'Within 45 min', transitUnlimited: 'All direct', sortDuration: 'Shortest travel time', transitLoading: 'Loading transit data and location…', transitError: 'Location or transit data unavailable. Use Direct from center or try again.', transitActive: 'Direct transit · {count} places', transitEmpty: 'No direct routes match', transitEmptyBody: 'Increase the time limit or choose another origin.', transitBadge: '{icon} {line}{suffix} direct · about {minutes} min ({stops} stops · walk {walk}m)', transitHint: 'Board {board} → alight {alight}', transitAltLines: 'Other direct: {lines}',
-    sortDistance: 'Nearest first', nearbyLocate: '📍 Near me', nearbyCenter: '🎯 Near map center', nearbyClear: 'Clear', nearbyRadius: 'Search radius',
+    transitTitle: 'Direct transit (0 transfers)', transitLocate: 'Direct from me', transitCenter: 'Direct from center', transitMode: 'Transit mode', transitTime: 'Travel time', transitAll: 'All', transitBus: 'Bus', transitRail: 'MRT·LRT', transit15: 'Within 15 min', transit20: 'Within 20 min', transit30: 'Within 30 min', transit45: 'Within 45 min', transitUnlimited: 'All direct', sortDuration: 'Shortest travel time', transitLoading: 'Loading transit data and location…', transitError: 'Location or transit data unavailable. Use Direct from center or try again.', transitActive: 'Direct transit · {count} places', transitEmpty: 'No direct routes match', transitEmptyBody: 'Increase the time limit or choose another origin.', transitBadge: '{icon} {line}{suffix} direct · about {minutes} min ({stops} stops · walk {walk}m)', transitHint: 'Board {board} → alight {alight}', transitAltLines: 'Other direct: {lines}',
+    sortDistance: 'Nearest first', nearbyLocate: 'Near me', nearbyCenter: 'Near map center', nearbyClear: 'Clear', nearbyRadius: 'Search radius',
     nearbyLoading: 'Finding location…',
     nearbyGps: 'Within {radius} of your location · {count} places',
     nearbyCenterActive: 'Within {radius} of selected origin · {count} places',
@@ -397,7 +397,7 @@ function formatRatingLabel(place) {
 }
 
 function transitBadge(route) {
-  return t('transitBadge', { icon: route.kind === 'bus' ? '🚌' : '🚇', line: route.line, suffix: route.kind === 'rail' && currentLanguage === 'ko' ? '선' : '', minutes: route.estimatedMinutes, stops: route.stopCount, walk: route.walkMeters });
+  return t('transitBadge', { icon: route.kind === 'bus' ? (currentLanguage === 'ko' ? '버스' : 'Bus') : (currentLanguage === 'ko' ? '지하철' : 'MRT'), line: route.line, suffix: route.kind === 'rail' && currentLanguage === 'ko' ? '선' : '', minutes: route.estimatedMinutes, stops: route.stopCount, walk: route.walkMeters });
 }
 function transitHint(route) {
   const base = t('transitHint', { board: route.boardName, alight: route.alightName });
@@ -411,7 +411,7 @@ function buildDescription(place) {
   if (place.reason) fragments.push(place.reason);
   if (place.directRoute) fragments.push(transitBadge(place.directRoute), transitHint(place.directRoute));
   if (place.address) fragments.push(t('buildDescriptionAddressPrefix', { address: place.address }));
-  if (Number.isFinite(place.distanceMeters)) fragments.push(`📍 ${formatDistance(place.distanceMeters)}`);
+  if (Number.isFinite(place.distanceMeters)) fragments.push(`${formatDistance(place.distanceMeters)}`);
   return fragments.filter(Boolean).join(' · ');
 }
 
@@ -600,7 +600,7 @@ function renderPlaces() {
   if (transitRouteLayer) transitRouteLayer.clearLayers();
   if (transitState.active) {
     if (!transitRouteLayer) transitRouteLayer = L.layerGroup().addTo(map);
-    L.circleMarker(transitState.origin, { radius: 7, color: '#fff', fillColor: '#2563eb', fillOpacity: 1 }).addTo(transitRouteLayer);
+    L.circleMarker(transitState.origin, { radius: 7, color: '#fff', fillColor: '#1d4ed8', fillOpacity: 1 }).addTo(transitRouteLayer);
   }
   placeList.innerHTML = '';
   clearMarkers();
@@ -631,7 +631,7 @@ function renderPlaces() {
           <h3>${escapeHtml(place.name)}</h3>
           ${place.address || !hasBadges ? `<p class="place-card-address">${escapeHtml(place.address || t('placeAddressMissing'))}</p>` : ''}
           ${hasBadges ? `<div class="place-meta-badges">
-            ${Number.isFinite(place.distanceMeters) ? `<span class="place-distance-badge">📍 ${formatDistance(place.distanceMeters)}</span>` : ''}
+            ${Number.isFinite(place.distanceMeters) ? `<span class="place-distance-badge">${formatDistance(place.distanceMeters)}</span>` : ''}
             ${ratingLabel ? `<span class="place-rating-badge">${escapeHtml(ratingLabel)}</span>` : ''}
             ${place.category ? `<span class="place-category-badge${['폐업함', '임시 휴업'].includes(place.category) ? ' is-closed' : ''}">${escapeHtml(place.category)}</span>` : ''}
           </div>` : ''}
@@ -690,10 +690,10 @@ function renderPlaces() {
       if (place.directRoute && transitRouteLayer) {
         transitRouteLayer.clearLayers();
         const r = place.directRoute;
-        L.circleMarker(r.originPoint, { radius: 7, color: '#fff', weight: 2, fillColor: '#2563eb', fillOpacity: 1 }).addTo(transitRouteLayer);
-        L.polyline([r.originPoint, r.boardPoint], { color: '#6366f1', weight: 3, dashArray: '6 8' }).addTo(transitRouteLayer);
-        L.polyline(r.pathCoords, { color: r.kind === 'rail' ? '#06b6d4' : '#2563eb', weight: 5 }).addTo(transitRouteLayer);
-        L.polyline([r.alightPoint, [place.lat, place.lng]], { color: '#6366f1', weight: 3, dashArray: '6 8' }).addTo(transitRouteLayer);
+        L.circleMarker(r.originPoint, { radius: 7, color: '#fff', weight: 2, fillColor: '#1d4ed8', fillOpacity: 1 }).addTo(transitRouteLayer);
+        L.polyline([r.originPoint, r.boardPoint], { color: '#44403c', weight: 3, dashArray: '6 8' }).addTo(transitRouteLayer);
+        L.polyline(r.pathCoords, { color: r.kind === 'rail' ? '#0f766e' : '#1d4ed8', weight: 5 }).addTo(transitRouteLayer);
+        L.polyline([r.alightPoint, [place.lat, place.lng]], { color: '#44403c', weight: 3, dashArray: '6 8' }).addTo(transitRouteLayer);
         const routeBounds = L.featureGroup(transitRouteLayer.getLayers()).getBounds();
         if (routeBounds.isValid()) {
           map.fitBounds(routeBounds, { paddingTopLeft: [72, 110], paddingBottomRight: [48, 48], animate: false });
@@ -730,16 +730,16 @@ function renderPlaces() {
   if (nearbyState.active && nearbyState.origin) {
     nearbyCircleLayer = L.circle(nearbyState.origin, {
       radius: nearbyState.radiusMeters,
-      color: '#6366f1',
+      color: '#c2410c',
       weight: 2,
-      fillColor: '#818cf8',
+      fillColor: '#c2410c',
       fillOpacity: 0.12,
     }).addTo(map);
     nearbyOriginMarker = L.circleMarker(nearbyState.origin, {
       radius: 7,
       color: '#ffffff',
       weight: 2,
-      fillColor: '#2563eb',
+      fillColor: '#1d4ed8',
       fillOpacity: 1,
     }).addTo(map);
     const radiusBounds = getBoundsForRadius(nearbyState.origin, nearbyState.radiusMeters);
@@ -1343,6 +1343,7 @@ function revealResults() {
   resultsSection.hidden = false;
   setMapVisible(true);
   renderPlaces();
+  resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 document.getElementById('enterBrowseButton').addEventListener('click', () => showView('browse'));
 document.getElementById('enterRegisterButton').addEventListener('click', () => showView('register'));
