@@ -1037,3 +1037,10 @@ summary:focus-visible {
 .place-rating-badge { color: #f7d77a; font-weight: 600; }
 .place-category-badge.is-closed { color: #ffadaf; background: rgba(190, 60, 70, 0.2); }
 .place-card .place-card-note { margin-top: 12px; white-space: pre-line; }
+.nearby-panel { margin-bottom: 12px; padding: 12px; border: 1px solid var(--line-soft); border-radius: 12px; background: rgba(255, 255, 255, 0.04); }
+.nearby-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: center; }
+.nearby-action-button, .nearby-clear-button, .nearby-controls select { min-height: 44px; height: 44px; white-space: nowrap; }
+.nearby-controls select { width: 100%; padding: 10px 12px; border: 1px solid var(--line-soft); border-radius: 12px; background: #151722; color: var(--text); font: inherit; font-size: 14px; line-height: 1.2; }
+.nearby-panel:not(.is-active) .nearby-controls select { grid-column: 1 / -1; }
+.nearby-status { margin: 12px 0 0; }
+.place-distance-badge { padding: 4px 8px; border-radius: 12px; font-size: 12px; background: rgba(255, 255, 255, 0.08); color: var(--text-secondary); }

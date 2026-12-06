@@ -195,3 +195,13 @@ test('place list provides localized search, sorting, and rating controls', () =>
   assert.match(appJs, /place-rating-badge/);
   assert.match(appJs, /place-category-badge/);
 });
+
+test('nearby controls and distance utilities are wired into the place list', () => {
+  for (const id of ['nearbyLocateButton', 'nearbyCenterButton', 'nearbyRadiusSelect', 'nearbyClearButton']) {
+    assert.match(html, new RegExp(`id="${id}"`));
+  }
+  assert.match(html, /value="distance-asc"/);
+  assert.match(appJs, /from '\.\/geo-utils\.js'/);
+  assert.match(appJs, /filterPlacesWithinRadius\(/);
+  assert.match(appJs, /place-distance-badge/);
+});

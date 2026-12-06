@@ -179,7 +179,19 @@
               <option value="default" data-i18n-key="sortDefault">기본순</option>
               <option value="rating-desc" data-i18n-key="sortRating">평점 높은순</option>
               <option value="reviews-desc" data-i18n-key="sortReviews">리뷰 많은순</option>
+              <option value="distance-asc" data-i18n-key="sortDistance">거리 가까운순</option>
             </select>
+          </div>
+          <div class="nearby-panel">
+            <div class="nearby-controls">
+              <button id="nearbyLocateButton" type="button" class="primary-button nearby-action-button" data-i18n-key="nearbyLocate">📍 내 위치 주변</button>
+              <button id="nearbyCenterButton" type="button" class="secondary-button nearby-action-button" data-i18n-key="nearbyCenter">🎯 지도 중심 주변</button>
+              <select id="nearbyRadiusSelect" aria-label="검색 반경" data-i18n-aria-label="nearbyRadius">
+                <option value="500">500m</option><option value="1000" selected>1km</option><option value="2000">2km</option><option value="3000">3km</option><option value="5000">5km</option><option value="10000">10km</option>
+              </select>
+              <button id="nearbyClearButton" type="button" class="secondary-button nearby-clear-button" data-i18n-key="nearbyClear" hidden>해제</button>
+            </div>
+            <p id="nearbyStatus" class="status-message nearby-status" aria-live="polite" hidden></p>
           </div>
           <ul id="placeList" class="place-list"></ul>
         </section>

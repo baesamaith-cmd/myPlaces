@@ -1,3 +1,4 @@
+import { calculateDistanceMeters, formatDistance, filterPlacesWithinRadius, getBoundsForRadius } from './geo-utils.js';
 import { buildPlaceRecord, parseRestaurantFields } from './parser.js';
 import {
   buildSupabaseRows,
@@ -46,6 +47,12 @@ const translations = {
     sortDefault: '기본순',
     sortRating: '평점 높은순',
     sortReviews: '리뷰 많은순',
+    sortDistance: '거리 가까운순', nearbyLocate: '📍 내 위치 주변', nearbyCenter: '🎯 지도 중심 주변', nearbyClear: '해제', nearbyRadius: '검색 반경',
+    nearbyLoading: '위치 확인 중…',
+    nearbyGps: '현재 위치 기준 반경 {radius} · {count}개',
+    nearbyCenterActive: '지도 중심 기준 반경 {radius} · {count}개',
+    nearbyUnsupported: '위치를 사용할 수 없습니다. 지도 중심 주변을 이용해 주세요.', nearbyDenied: '위치 권한이 거부되었습니다. 지도 중심 주변을 이용해 주세요.', nearbyTimeout: '위치 확인 시간이 초과되었습니다. 지도 중심 주변을 이용해 주세요.', nearbyUnavailable: '위치를 확인할 수 없습니다. 지도 중심 주변을 이용해 주세요.',
+    nearbyEmpty: '반경 안에 일치하는 장소가 없습니다', nearbyEmptyBody: '반경을 늘리거나 검색어를 바꿔보세요.',
     noSearchResults: '검색 결과가 없습니다',
     noSearchResultsBody: '다른 검색어로 다시 찾아보거나 검색어를 지워보세요.',
     parsedReasonLabel: '저장하는 이유',
@@ -147,6 +154,12 @@ const translations = {
     sortDefault: 'Default',
     sortRating: 'Highest rated',
     sortReviews: 'Most reviews',
+    sortDistance: 'Nearest first', nearbyLocate: '📍 Near me', nearbyCenter: '🎯 Near map center', nearbyClear: 'Clear', nearbyRadius: 'Search radius',
+    nearbyLoading: 'Finding location…',
+    nearbyGps: 'Within {radius} of your location · {count} places',
+    nearbyCenterActive: 'Within {radius} of map center · {count} places',
+    nearbyUnsupported: 'Location is unavailable. Use Near map center instead.', nearbyDenied: 'Location permission was denied. Use Near map center instead.', nearbyTimeout: 'Location request timed out. Use Near map center instead.', nearbyUnavailable: 'Could not determine your location. Use Near map center instead.',
+    nearbyEmpty: 'No matching places in this radius', nearbyEmptyBody: 'Increase the radius or change your search.',
     noSearchResults: 'No matching places',
     noSearchResultsBody: 'Try another keyword or clear the search filter.',
     parsedReasonLabel: 'Why save it',
@@ -307,6 +320,15 @@ const placeList = document.getElementById('placeList');
 const placeCount = document.getElementById('placeCount');
 const placeSearchInput = document.getElementById('placeSearchInput');
 const placeSortSelect = document.getElementById('placeSortSelect');
+const nearbyLocateButton = document.getElementById('nearbyLocateButton');
+const nearbyCenterButton = document.getElementById('nearbyCenterButton');
+const nearbyRadiusSelect = document.getElementById('nearbyRadiusSelect');
+const nearbyClearButton = document.getElementById('nearbyClearButton');
+const nearbyStatus = document.getElementById('nearbyStatus');
+const nearbyState = { active: false, mode: null, origin: null, radiusMeters: 1000 };
+let nearbyCircleLayer = null;
+let nearbyOriginMarker = null;
+let nearbyRequest = 0;
 const uploadPanel = document.getElementById('uploadPanel');
 const imageUpload = document.getElementById('imageUpload');
 const runOcrButton = document.getElementById('runOcrButton');
@@ -367,6 +389,7 @@ function buildDescription(place) {
   if (place.category) fragments.push(place.category);
   if (place.reason) fragments.push(place.reason);
   if (place.address) fragments.push(t('buildDescriptionAddressPrefix', { address: place.address }));
+  if (Number.isFinite(place.distanceMeters)) fragments.push(`📍 ${formatDistance(place.distanceMeters)}`);
   return fragments.filter(Boolean).join(' · ');
 }
 
@@ -531,14 +554,23 @@ function isPlaceCardActionTarget(target) {
 
 function renderPlaces() {
   const query = placeSearchInput.value.trim().toLocaleLowerCase();
-  const filteredPlaces = allPlaces.filter((place) =>
+  let filteredPlaces = allPlaces.filter((place) =>
     [place.name, place.category, place.address, place.reason].some((value) => String(value || '').toLocaleLowerCase().includes(query))
   );
+  if (nearbyState.active && nearbyState.origin) filteredPlaces = filterPlacesWithinRadius(filteredPlaces, nearbyState.origin, nearbyState.radiusMeters);
+  if (placeSortSelect.value === 'distance-asc' && nearbyState.active) filteredPlaces.sort((a, b) => a.distanceMeters - b.distanceMeters);
   const sortField = { 'rating-desc': 'rating', 'reviews-desc': 'reviewCount' }[placeSortSelect.value];
   if (sortField) filteredPlaces.sort((a, b) => (Number.isFinite(b[sortField]) ? b[sortField] : -1) - (Number.isFinite(a[sortField]) ? a[sortField] : -1));
 
-  const count = query ? `${filteredPlaces.length} / ${allPlaces.length}` : filteredPlaces.length;
+  const count = query || nearbyState.active ? `${filteredPlaces.length} / ${allPlaces.length}` : filteredPlaces.length;
   placeCount.textContent = t('placeCount', { count });
+  if (nearbyState.active && nearbyState.origin) {
+    setNearbyStatus(
+      nearbyState.mode === 'gps' ? 'nearbyGps' : 'nearbyCenterActive',
+      { radius: formatDistance(nearbyState.radiusMeters), count: filteredPlaces.length },
+      'success'
+    );
+  }
   placeList.innerHTML = '';
   clearMarkers();
   setActiveCard(null);
@@ -558,7 +590,7 @@ function renderPlaces() {
     bounds.push([place.lat, place.lng]);
 
     const ratingLabel = formatRatingLabel(place);
-    const hasBadges = Boolean(ratingLabel || place.category);
+    const hasBadges = Boolean(ratingLabel || place.category || Number.isFinite(place.distanceMeters));
     const item = document.createElement('li');
     item.className = 'place-card';
     item.innerHTML = `
@@ -568,6 +600,7 @@ function renderPlaces() {
           <h3>${escapeHtml(place.name)}</h3>
           ${place.address || !hasBadges ? `<p class="place-card-address">${escapeHtml(place.address || t('placeAddressMissing'))}</p>` : ''}
           ${hasBadges ? `<div class="place-meta-badges">
+            ${Number.isFinite(place.distanceMeters) ? `<span class="place-distance-badge">📍 ${formatDistance(place.distanceMeters)}</span>` : ''}
             ${ratingLabel ? `<span class="place-rating-badge">${escapeHtml(ratingLabel)}</span>` : ''}
             ${place.category ? `<span class="place-category-badge${['폐업함', '임시 휴업'].includes(place.category) ? ' is-closed' : ''}">${escapeHtml(place.category)}</span>` : ''}
           </div>` : ''}
@@ -639,13 +672,34 @@ function renderPlaces() {
     const item = document.createElement('li');
     item.className = 'place-card empty-place-card';
     item.innerHTML = `
-      <h3>${escapeHtml(t(query ? 'noSearchResults' : 'emptyPlacesTitle'))}</h3>
-      <p>${escapeHtml(t(query ? 'noSearchResultsBody' : 'emptyPlacesBody'))}</p>
+      <h3>${escapeHtml(t(nearbyState.active ? 'nearbyEmpty' : query ? 'noSearchResults' : 'emptyPlacesTitle'))}</h3>
+      <p>${escapeHtml(t(nearbyState.active ? 'nearbyEmptyBody' : query ? 'noSearchResultsBody' : 'emptyPlacesBody'))}</p>
     `;
     placeList.appendChild(item);
   }
 
-  if (bounds.length > 0) {
+  if (nearbyCircleLayer) nearbyCircleLayer.remove();
+  if (nearbyOriginMarker) nearbyOriginMarker.remove();
+  nearbyCircleLayer = null;
+  nearbyOriginMarker = null;
+  if (nearbyState.active && nearbyState.origin) {
+    nearbyCircleLayer = L.circle(nearbyState.origin, {
+      radius: nearbyState.radiusMeters,
+      color: '#6366f1',
+      weight: 2,
+      fillColor: '#818cf8',
+      fillOpacity: 0.12,
+    }).addTo(map);
+    nearbyOriginMarker = L.circleMarker(nearbyState.origin, {
+      radius: 7,
+      color: '#ffffff',
+      weight: 2,
+      fillColor: '#2563eb',
+      fillOpacity: 1,
+    }).addTo(map);
+    const radiusBounds = getBoundsForRadius(nearbyState.origin, nearbyState.radiusMeters);
+    map.fitBounds(radiusBounds || nearbyCircleLayer.getBounds(), { padding: [40, 40], animate: false });
+  } else if (bounds.length > 0) {
     map.fitBounds(bounds, { padding: [40, 40] });
   } else {
     map.setView(DEFAULT_CENTER, DEFAULT_ZOOM);
@@ -1189,6 +1243,68 @@ imageUpload.addEventListener('change', () => {
 cancelEditButton.addEventListener('click', () => {
   stopEditingPlace();
   setStatus(t('editModeClosed'));
+});
+
+function setNearbyStatus(key, params = {}, variant = 'default') {
+  nearbyStatus.hidden = false;
+  nearbyStatus.dataset.i18nKey = key;
+  nearbyStatus.textContent = t(key, params);
+  nearbyStatus.className = 'status-message nearby-status';
+  if (variant !== 'default') nearbyStatus.classList.add(variant);
+}
+
+function stopNearbyRequest() {
+  nearbyRequest += 1;
+  nearbyLocateButton.disabled = false;
+  nearbyLocateButton.dataset.i18nKey = 'nearbyLocate';
+  nearbyLocateButton.textContent = t('nearbyLocate');
+}
+
+function activateNearby(mode, origin) {
+  if (!Number.isFinite(calculateDistanceMeters(origin.lat, origin.lng, origin.lat, origin.lng))) {
+    setNearbyStatus('nearbyUnavailable', {}, 'error');
+    return;
+  }
+  Object.assign(nearbyState, { active: true, mode, origin });
+  placeSortSelect.value = 'distance-asc';
+  nearbyClearButton.hidden = false;
+  nearbyLocateButton.closest('.nearby-panel')?.classList.add('is-active');
+  renderPlaces();
+}
+
+nearbyLocateButton.addEventListener('click', () => {
+  if (!navigator.geolocation) { setNearbyStatus('nearbyUnsupported', {}, 'error'); return; }
+  const request = ++nearbyRequest;
+  nearbyLocateButton.disabled = true;
+  nearbyLocateButton.dataset.i18nKey = 'nearbyLoading';
+  nearbyLocateButton.textContent = t('nearbyLoading');
+  navigator.geolocation.getCurrentPosition((position) => {
+    if (request !== nearbyRequest) return;
+    stopNearbyRequest();
+    activateNearby('gps', { lat: position.coords.latitude, lng: position.coords.longitude });
+  }, (error) => {
+    if (request !== nearbyRequest) return;
+    stopNearbyRequest();
+    setNearbyStatus(error.code === 1 ? 'nearbyDenied' : error.code === 3 ? 'nearbyTimeout' : 'nearbyUnavailable', {}, 'error');
+  }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+});
+nearbyCenterButton.addEventListener('click', () => {
+  stopNearbyRequest();
+  const { lat, lng } = map.getCenter();
+  activateNearby('center', { lat, lng });
+});
+nearbyRadiusSelect.addEventListener('change', () => {
+  nearbyState.radiusMeters = Number(nearbyRadiusSelect.value);
+  if (nearbyState.active) renderPlaces();
+});
+nearbyClearButton.addEventListener('click', () => {
+  stopNearbyRequest();
+  Object.assign(nearbyState, { active: false, mode: null, origin: null });
+  if (placeSortSelect.value === 'distance-asc') placeSortSelect.value = 'default';
+  nearbyClearButton.hidden = true;
+  nearbyLocateButton.closest('.nearby-panel')?.classList.remove('is-active');
+  nearbyStatus.hidden = true;
+  renderPlaces();
 });
 
 placeSearchInput.addEventListener('input', renderPlaces);
