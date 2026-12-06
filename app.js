@@ -745,7 +745,7 @@ function renderPlaces() {
           <span>${escapeHtml(t('placeActionDirections'))}</span>
         </a>
       </div>
-      ${selected && window.MYPLACES_ROUTE_ENDPOINT && (travelTimeState.active || transitState.active || nearbyState.active) ? `<p class="status-message">${currentLanguage === 'ko' ? '경로를 요청하면 출발지와 목적지가 경로 제공자에게 전달됩니다.' : 'Requesting a route sends its origin and destination to the routing provider.'}</p><button type="button" class="primary-button show-actual-route">${currentLanguage === 'ko' ? '실제 이동경로 보기' : 'Show route on map'}</button><p class="status-message actual-route-status" role="status"></p>` : ''}
+      ${selected && window.MYPLACES_ROUTE_ENDPOINT && (travelTimeState.active || transitState.active || nearbyState.active) ? `<div class="route-panel"><div class="route-panel-heading">${currentLanguage === 'ko' ? '이동 경로' : 'YOUR ROUTE'}</div><button type="button" class="primary-button show-actual-route"><span>${currentLanguage === 'ko' ? '실제 이동경로 보기' : 'Show route on map'}</span><span aria-hidden="true">↗</span></button><p class="route-privacy">${currentLanguage === 'ko' ? '경로 검색 시 출발지와 목적지가 경로 제공자에게 전달됩니다.' : 'Your origin and destination are shared with the routing provider.'}</p><p class="actual-route-status" role="status"></p></div>` : ''}
     `;
 
     }
