@@ -1,3 +1,10 @@
+export function formatPlaceReason(reason = '') {
+  return String(reason ?? '')
+    .replace(/([^\s\n/][^\n/]*?님)\s*추천\s*(\d{2}\.\d{1,2}\.\d{1,2})(\s*\/\s*)?/g, (_, name, date, slash) => `${name} (추천일: 20${date})${slash ? ' / ' : ''}`)
+    .replace(/([^\s\n/][^\n/]*?님)\s*추천(?=\s|$|\/)/g, '$1')
+    .replace(/(방문)\s+(\d{2}\.\d{1,2}\.\d{1,2})/g, '$1 (추천일: 20$2)');
+}
+
 function normalizeComparisonText(value = '') {
   return String(value)
     .toLowerCase()

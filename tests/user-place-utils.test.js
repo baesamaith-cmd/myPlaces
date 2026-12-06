@@ -5,7 +5,17 @@ import {
   upsertUserPlace,
   removeUserPlace,
   findDuplicatePlace,
+  formatPlaceReason,
 } from '../user-place-utils.js';
+
+test('formatPlaceReason formats attribution dates and preserves review recommendations', () => {
+  assert.equal(formatPlaceReason('DTR님 추천 26.8.15 / 칠리크랩 추천'), 'DTR님 (추천일: 2026.8.15) / 칠리크랩 추천');
+  assert.equal(formatPlaceReason('DTR님 추천 26.8.15\n다른님 추천 26.7.2 / 맛있음'), 'DTR님 (추천일: 2026.8.15)\n다른님 (추천일: 2026.7.2) / 맛있음');
+  assert.equal(formatPlaceReason('DTR님 추천 / 칠리크랩 추천'), 'DTR님 / 칠리크랩 추천');
+  assert.equal(formatPlaceReason('방문 26.7.22'), '방문 (추천일: 2026.7.22)');
+  assert.equal(formatPlaceReason(), '');
+  assert.equal(formatPlaceReason(null), '');
+});
 
 test('upsertUserPlace prepends new records', () => {
   const places = [{ id: 'old-1', name: 'Old Place' }];

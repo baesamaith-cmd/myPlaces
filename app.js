@@ -8,7 +8,7 @@ import {
   normalizePlaceTimestamps,
 } from './cloud-sync.js';
 import { buildPlaceActionLinks } from './map-links.js';
-import { buildCandidateFromPlace, findDuplicatePlace, upsertUserPlace } from './user-place-utils.js';
+import { buildCandidateFromPlace, findDuplicatePlace, formatPlaceReason, upsertUserPlace } from './user-place-utils.js';
 
 const STORAGE_KEY = 'myPlaces.userPlaces.v1';
 const LANGUAGE_STORAGE_KEY = 'myPlaces.uiLanguage.v1';
@@ -408,7 +408,7 @@ function buildDescription(place) {
   const ratingLabel = formatRatingLabel(place);
   if (ratingLabel) fragments.push(ratingLabel);
   if (place.category) fragments.push(place.category);
-  if (place.reason) fragments.push(place.reason);
+  if (place.reason) fragments.push(formatPlaceReason(place.reason));
   if (place.directRoute) fragments.push(transitBadge(place.directRoute), transitHint(place.directRoute));
   if (place.address) fragments.push(t('buildDescriptionAddressPrefix', { address: place.address }));
   if (Number.isFinite(place.distanceMeters)) fragments.push(`${formatDistance(place.distanceMeters)}`);
@@ -641,7 +641,7 @@ function renderPlaces() {
         </div>
       </div>
       ${place.directRoute ? `<div class="place-transit-badge">${escapeHtml(transitBadge(place.directRoute))}</div><p class="place-transit-route-hint">${escapeHtml(transitHint(place.directRoute))}</p>` : ''}
-      <p class="place-card-note">${escapeHtml(place.reason || t('placeReasonMissing'))}</p>
+      <p class="place-card-note">${escapeHtml(formatPlaceReason(place.reason) || t('placeReasonMissing'))}</p>
       <div class="place-actions">
         <a
           class="place-action-link primary-button"
