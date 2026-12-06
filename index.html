@@ -26,23 +26,20 @@
     <div class="page-glow page-glow-left"></div>
     <div class="page-glow page-glow-right"></div>
 
-    <div class="app-shell">
+    <div class="app-shell is-map-hidden">
       <aside class="sidebar">
-        <section class="hero-card panel">
-          <div class="hero-topline">
-            <p class="eyebrow">myPlaces</p>
-            <div class="hero-topline-actions">
-              <span class="hero-chip" data-i18n-key="heroChip">Singapore Food Map</span>
-              <button
-                id="languageToggleButton"
-                type="button"
-                class="lang-toggle-button"
-                data-i18n-aria-label="languageToggleAriaLabel"
-              >
-                English
-              </button>
-            </div>
+        <div class="hero-topline utility-bar"><p class="eyebrow">myPlaces</p><button id="languageToggleButton" type="button" class="lang-toggle-button" data-i18n-aria-label="languageToggleAriaLabel">English</button></div>
+        <section id="entryGateSection" class="panel entry-gate-card">
+          <h1 data-i18n-key="entryTitle">어떻게 시작할까요?</h1>
+          <div class="entry-actions">
+            <button id="enterBrowseButton" type="button" class="primary-button" data-i18n-key="enterBrowse">🔍 등록된 장소 보기</button>
+            <button id="enterRegisterButton" type="button" class="secondary-button" data-i18n-key="enterRegister">📸 내 장소 등록하기</button>
           </div>
+        </section>
+        <div id="registerSection" hidden>
+          <div class="mode-bar"><button type="button" class="secondary-button back-to-entry" data-i18n-key="backToEntry">← 처음으로</button><button id="switchToBrowseButton" type="button" class="secondary-button" data-i18n-key="switchBrowse">등록된 장소 보기</button></div>
+        <section class="hero-card panel">
+
 
           <h1 data-i18n-key="heroTitle">맛집 캡처를 지도에 바로 저장하기</h1>
           <p class="subtitle" data-i18n-key="heroSubtitle">스크린샷 업로드 → 글자 인식 → 주소 확인 → 저장</p>
@@ -150,7 +147,7 @@
           </section>
         </section>
 
-        <section class="controls panel filter-panel">
+        <section id="syncSection" class="controls panel filter-panel">
           <div class="section-title-row compact-row storage-row">
             <div>
               <p class="section-kicker" data-i18n-key="sharedCloudKicker">Shared cloud</p>
@@ -165,14 +162,20 @@
           </p>
         </section>
 
-        <section class="panel list-panel">
-          <div class="list-header">
-            <div>
-              <p class="section-kicker" data-i18n-key="collectionKicker">Collection</p>
-              <h2 data-i18n-key="savedPlacesTitle">저장된 장소</h2>
+        </div>
+        <div id="browseSection" hidden>
+          <div class="mode-bar"><button id="backToEntryButton" type="button" class="secondary-button back-to-entry" data-i18n-key="backToEntry">← 처음으로</button><button id="switchToRegisterButton" type="button" class="secondary-button" data-i18n-key="switchRegister">내 장소 등록하기</button></div>
+          <section id="browseFilterPanel" class="panel filter-panel">
+            <div id="filterModeGroup" class="filter-group" role="group" aria-label="Filter mode">
+              <button type="button" class="secondary-button active" data-filter-mode="all" aria-pressed="true" data-i18n-key="filterAll">전체 · 키워드</button><button type="button" class="secondary-button" data-filter-mode="radius" aria-pressed="false" data-i18n-key="filterRadius">📏 거리 반경</button><button type="button" class="secondary-button" data-filter-mode="transit" aria-pressed="false" data-i18n-key="filterTransit">🚌 환승 없는 직통</button>
             </div>
-            <span id="placeCount">0개</span>
-          </div>
+            <div id="originControlGroup" hidden><div class="filter-group" role="group" aria-label="Origin"><button type="button" class="secondary-button active" data-origin-mode="gps" aria-pressed="true" data-i18n-key="originGps">📍 내 현재 위치</button><button type="button" class="secondary-button" data-origin-mode="hub" aria-pressed="false" data-i18n-key="originHub">🎯 지역 / 지도 기준</button></div>
+              <select id="originHubSelect" aria-label="Origin area" hidden><option value="1.2764,103.8457" data-i18n-key="hubTanjong">탄종파가 · 차이나타운</option><option value="1.3048,103.8318" data-i18n-key="hubOrchard">오차드</option><option value="1.3005,103.8560" data-i18n-key="hubBugis">부기스</option><option value="1.2834,103.8607" data-i18n-key="hubMarina">마리나베이</option><option value="1.3177,103.8926" data-i18n-key="hubPaya">파야레바</option><option value="1.3691,103.8454" data-i18n-key="hubAng">앙모키오</option><option value="1.3329,103.7436" data-i18n-key="hubJurong">주롱 이스트</option><option value="map-center" data-i18n-key="hubMap">현재 지도 중심</option></select>
+            </div>
+            <div id="radiusOptionsGroup" hidden><select id="nearbyRadiusSelect" aria-label="검색 반경" data-i18n-aria-label="nearbyRadius"><option value="500">500m</option><option value="1000" selected>1km</option><option value="2000">2km</option><option value="3000">3km</option><option value="5000">5km</option><option value="10000">10km</option></select></div>
+            <div id="transitOptionsGroup" hidden>              <select id="transitModeSelect" aria-label="교통 수단" data-i18n-aria-label="transitMode"><option value="all" data-i18n-key="transitAll">전체</option><option value="bus" data-i18n-key="transitBus">버스</option><option value="rail" data-i18n-key="transitRail">MRT·LRT</option></select>
+              <select id="transitTimeSelect" aria-label="이동 시간" data-i18n-aria-label="transitTime"><option value="15" data-i18n-key="transit15">15분 이내</option><option value="20" data-i18n-key="transit20">20분 이내</option><option value="30" data-i18n-key="transit30" selected>30분 이내</option><option value="45" data-i18n-key="transit45">45분 이내</option><option value="0" data-i18n-key="transitUnlimited">전체 직통</option></select>
+</div>
           <div class="list-toolbar">
             <input id="placeSearchInput" type="search" placeholder="장소 검색" data-i18n-placeholder="searchPlaces" data-i18n-aria-label="searchPlaces" aria-label="장소 검색" />
             <select id="placeSortSelect" data-i18n-aria-label="sortPlaces" aria-label="정렬">
@@ -183,33 +186,17 @@
               <option value="distance-asc" data-i18n-key="sortDistance">거리 가까운순</option>
             </select>
           </div>
-          <div class="nearby-panel">
-            <div class="nearby-controls">
-              <button id="nearbyLocateButton" type="button" class="primary-button nearby-action-button" data-i18n-key="nearbyLocate">📍 내 위치 주변</button>
-              <button id="nearbyCenterButton" type="button" class="secondary-button nearby-action-button" data-i18n-key="nearbyCenter">🎯 지도 중심 주변</button>
-              <select id="nearbyRadiusSelect" aria-label="검색 반경" data-i18n-aria-label="nearbyRadius">
-                <option value="500">500m</option><option value="1000" selected>1km</option><option value="2000">2km</option><option value="3000">3km</option><option value="5000">5km</option><option value="10000">10km</option>
-              </select>
-              <button id="nearbyClearButton" type="button" class="secondary-button nearby-clear-button" data-i18n-key="nearbyClear" hidden>해제</button>
-            </div>
-            <p id="nearbyStatus" class="status-message nearby-status" aria-live="polite" hidden></p>
-          </div>
-          <div class="transit-panel">
-            <p class="section-kicker" data-i18n-key="transitTitle">환승 0회 직통 (싱가포르 버스·MRT)</p>
-            <div class="transit-controls">
-              <button id="transitLocateButton" type="button" class="primary-button nearby-action-button" data-i18n-key="transitLocate">🚌 내 위치 직통</button>
-              <button id="transitCenterButton" type="button" class="secondary-button nearby-action-button" data-i18n-key="transitCenter">🎯 지도 중심 직통</button>
-              <select id="transitModeSelect" aria-label="교통 수단" data-i18n-aria-label="transitMode"><option value="all" data-i18n-key="transitAll">전체</option><option value="bus" data-i18n-key="transitBus">버스</option><option value="rail" data-i18n-key="transitRail">MRT·LRT</option></select>
-              <select id="transitTimeSelect" aria-label="이동 시간" data-i18n-aria-label="transitTime"><option value="15" data-i18n-key="transit15">15분 이내</option><option value="20" data-i18n-key="transit20">20분 이내</option><option value="30" data-i18n-key="transit30" selected>30분 이내</option><option value="45" data-i18n-key="transit45">45분 이내</option><option value="0" data-i18n-key="transitUnlimited">전체 직통</option></select>
-              <button id="transitClearButton" type="button" class="secondary-button nearby-clear-button" data-i18n-key="nearbyClear" hidden>해제</button>
-            </div>
-            <p id="transitStatus" class="status-message nearby-status" aria-live="polite" hidden></p>
-          </div>
-          <ul id="placeList" class="place-list"></ul>
-        </section>
+            <div class="entry-actions"><button id="applyBrowseFilterButton" type="button" class="primary-button" data-i18n-key="applyBrowse">필터 적용해서 지도와 보기</button><button id="showAllPlacesButton" type="button" class="secondary-button" data-i18n-key="showAll">전체 장소 바로 보기</button></div>
+            <p id="browseFilterStatus" class="status-message" aria-live="polite" hidden></p>
+          </section>
+          <section id="resultsSection" class="panel list-panel" hidden>
+            <div class="list-header"><div><p class="section-kicker" data-i18n-key="collectionKicker">Collection</p><h2 data-i18n-key="savedPlacesTitle">저장된 장소</h2></div><span id="placeCount">0개</span><button id="collapseResultsButton" type="button" class="secondary-button" data-i18n-key="collapseResults">목록·지도 닫기</button></div>
+            <ul id="placeList" class="place-list"></ul>
+          </section>
+        </div>
       </aside>
 
-      <main class="map-panel">
+      <main id="mapPanel" class="map-panel" hidden>
         <section class="map-frame">
           <div class="map-header panel">
             <div>

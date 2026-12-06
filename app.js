@@ -1,5 +1,5 @@
 import { buildTransitIndex, findDirectTransitPlaces } from './transit-utils.js';
-import { calculateDistanceMeters, formatDistance, filterPlacesWithinRadius, getBoundsForRadius } from './geo-utils.js';
+import { formatDistance, filterPlacesWithinRadius, getBoundsForRadius } from './geo-utils.js';
 import { buildPlaceRecord, parseRestaurantFields } from './parser.js';
 import {
   buildSupabaseRows,
@@ -17,6 +17,7 @@ const DEFAULT_ZOOM = 12;
 
 const translations = {
   ko: {
+    entryTitle: '어떻게 시작할까요?', enterBrowse: '🔍 등록된 장소 보기', enterRegister: '📸 내 장소 등록하기', backToEntry: '← 처음으로', switchBrowse: '등록된 장소 보기', switchRegister: '내 장소 등록하기', filterAll: '전체 · 키워드', filterRadius: '📏 거리 반경', filterTransit: '🚌 환승 없는 직통', originGps: '📍 내 현재 위치', originHub: '🎯 지역 / 지도 기준', hubTanjong: '탄종파가 · 차이나타운', hubOrchard: '오차드', hubBugis: '부기스', hubMarina: '마리나베이', hubPaya: '파야레바', hubAng: '앙모키오', hubJurong: '주롱 이스트', hubMap: '현재 지도 중심', applyBrowse: '필터 적용해서 지도와 보기', showAll: '전체 장소 바로 보기', collapseResults: '목록·지도 닫기', browseLoading: '위치와 데이터를 확인 중…', browseError: '위치를 확인할 수 없습니다. 🎯 지역 / 지도 기준으로 전환하거나 다시 시도해 주세요.', browseTransitError: '교통 데이터를 불러올 수 없습니다. 다시 시도해 주세요.',
     heroChip: '싱가포르 맛집 지도',
     heroTitle: '맛집 캡처를 지도에 바로 저장하기',
     heroSubtitle: '스크린샷 업로드 → 글자 인식 → 주소 확인 → 저장',
@@ -52,7 +53,7 @@ const translations = {
     sortDistance: '거리 가까운순', nearbyLocate: '📍 내 위치 주변', nearbyCenter: '🎯 지도 중심 주변', nearbyClear: '해제', nearbyRadius: '검색 반경',
     nearbyLoading: '위치 확인 중…',
     nearbyGps: '현재 위치 기준 반경 {radius} · {count}개',
-    nearbyCenterActive: '지도 중심 기준 반경 {radius} · {count}개',
+    nearbyCenterActive: '선택한 출발지 기준 반경 {radius} · {count}개',
     nearbyUnsupported: '위치를 사용할 수 없습니다. 지도 중심 주변을 이용해 주세요.', nearbyDenied: '위치 권한이 거부되었습니다. 지도 중심 주변을 이용해 주세요.', nearbyTimeout: '위치 확인 시간이 초과되었습니다. 지도 중심 주변을 이용해 주세요.', nearbyUnavailable: '위치를 확인할 수 없습니다. 지도 중심 주변을 이용해 주세요.',
     nearbyEmpty: '반경 안에 일치하는 장소가 없습니다', nearbyEmptyBody: '반경을 늘리거나 검색어를 바꿔보세요.',
     noSearchResults: '검색 결과가 없습니다',
@@ -125,6 +126,7 @@ const translations = {
     languageToggleAriaLabel: '한/영 전환',
   },
   en: {
+    entryTitle: 'How would you like to start?', enterBrowse: '🔍 Browse saved places', enterRegister: '📸 Register my place', backToEntry: '← Back to start', switchBrowse: 'Browse saved places', switchRegister: 'Register my place', filterAll: 'All · Keyword', filterRadius: '📏 Distance radius', filterTransit: '🚌 Direct transit', originGps: '📍 My location', originHub: '🎯 Pick area / map', hubTanjong: 'Tanjong Pagar', hubOrchard: 'Orchard', hubBugis: 'Bugis', hubMarina: 'Marina Bay', hubPaya: 'Paya Lebar', hubAng: 'Ang Mo Kio', hubJurong: 'Jurong East', hubMap: 'Map center', applyBrowse: 'Apply filter & view on map', showAll: 'Show all places', collapseResults: 'Close list & map', browseLoading: 'Checking location and data…', browseError: 'Location unavailable. Switch to 🎯 Pick area / map or try again.', browseTransitError: 'Could not load transit data. Please try again.',
     heroChip: 'Singapore Food Map',
     heroTitle: 'Save screenshot finds to your map',
     heroSubtitle: 'Upload a screenshot → read the text → check the address → save',
@@ -160,7 +162,7 @@ const translations = {
     sortDistance: 'Nearest first', nearbyLocate: '📍 Near me', nearbyCenter: '🎯 Near map center', nearbyClear: 'Clear', nearbyRadius: 'Search radius',
     nearbyLoading: 'Finding location…',
     nearbyGps: 'Within {radius} of your location · {count} places',
-    nearbyCenterActive: 'Within {radius} of map center · {count} places',
+    nearbyCenterActive: 'Within {radius} of selected origin · {count} places',
     nearbyUnsupported: 'Location is unavailable. Use Near map center instead.', nearbyDenied: 'Location permission was denied. Use Near map center instead.', nearbyTimeout: 'Location request timed out. Use Near map center instead.', nearbyUnavailable: 'Could not determine your location. Use Near map center instead.',
     nearbyEmpty: 'No matching places in this radius', nearbyEmptyBody: 'Increase the radius or change your search.',
     noSearchResults: 'No matching places',
@@ -323,23 +325,24 @@ const placeList = document.getElementById('placeList');
 const placeCount = document.getElementById('placeCount');
 const placeSearchInput = document.getElementById('placeSearchInput');
 const placeSortSelect = document.getElementById('placeSortSelect');
-const nearbyLocateButton = document.getElementById('nearbyLocateButton');
-const nearbyCenterButton = document.getElementById('nearbyCenterButton');
 const nearbyRadiusSelect = document.getElementById('nearbyRadiusSelect');
-const nearbyClearButton = document.getElementById('nearbyClearButton');
-const nearbyStatus = document.getElementById('nearbyStatus');
-const transitLocateButton = document.getElementById('transitLocateButton');
-const transitCenterButton = document.getElementById('transitCenterButton');
 const transitModeSelect = document.getElementById('transitModeSelect');
 const transitTimeSelect = document.getElementById('transitTimeSelect');
-const transitClearButton = document.getElementById('transitClearButton');
-const transitStatus = document.getElementById('transitStatus');
+const browseFilterStatus = document.getElementById('browseFilterStatus');
+const applyBrowseFilterButton = document.getElementById('applyBrowseFilterButton');
+const originHubSelect = document.getElementById('originHubSelect');
+const entryGateSection = document.getElementById('entryGateSection');
+const browseSection = document.getElementById('browseSection');
+const registerSection = document.getElementById('registerSection');
+const resultsSection = document.getElementById('resultsSection');
+const mapPanel = document.getElementById('mapPanel');
+let filterMode = 'all', originMode = 'gps', browseRequest = 0;
 const transitState = { active: false, mode: null, origin: null, transitMode: 'all', maxMinutes: 30 };
-let transitIndexPromise, transitIndex, transitRouteLayer, transitRequest = 0;
+let transitIndexPromise, transitIndex, transitRouteLayer;
 const nearbyState = { active: false, mode: null, origin: null, radiusMeters: 1000 };
 let nearbyCircleLayer = null;
 let nearbyOriginMarker = null;
-let nearbyRequest = 0;
+
 const uploadPanel = document.getElementById('uploadPanel');
 const imageUpload = document.getElementById('imageUpload');
 const runOcrButton = document.getElementById('runOcrButton');
@@ -527,6 +530,7 @@ function updateFormMode() {
 }
 
 function startEditingPlace(place) {
+  showView('register', true);
   editingPlaceId = place.id;
   latestParsedData = { ...place };
   latestSourceText = '';
@@ -934,6 +938,7 @@ function selectCandidate(index) {
     return;
   }
 
+  setMapVisible(true);
   const lat = Number(selectedGeocodeCandidate.lat);
   const lng = Number(selectedGeocodeCandidate.lng);
   clearPreviewMarker();
@@ -1173,6 +1178,7 @@ async function handlePreview() {
     previewButton.disabled = true;
     setStatus(t('candidateSearchInProgress'));
     const candidates = await geocodeDraft(draft);
+    if (candidates.length) setMapVisible(true);
     renderCandidateList(candidates);
     if (candidates.length) {
       setStepVisibility({ showOcr: true, showReview: true, showSave: true });
@@ -1286,119 +1292,134 @@ cancelEditButton.addEventListener('click', () => {
   setStatus(t('editModeClosed'));
 });
 
-function setNearbyStatus(key, params = {}, variant = 'default') {
-  nearbyStatus.hidden = false;
-  nearbyStatus.dataset.i18nKey = key;
-  nearbyStatus.textContent = t(key, params);
-  nearbyStatus.className = 'status-message nearby-status';
-  if (variant !== 'default') nearbyStatus.classList.add(variant);
+function setMapVisible(visible) {
+  mapPanel.hidden = !visible;
+  document.querySelector('.app-shell').classList.toggle('is-map-hidden', !visible);
+  if (visible) map.invalidateSize();
 }
 
-function stopNearbyRequest() {
-  nearbyRequest += 1;
-  nearbyLocateButton.disabled = false;
-  nearbyLocateButton.dataset.i18nKey = 'nearbyLocate';
-  nearbyLocateButton.textContent = t('nearbyLocate');
+function showView(view, keepMap = false) {
+  browseRequest++;
+  applyBrowseFilterButton.disabled = false;
+  applyBrowseFilterButton.dataset.i18nKey = 'applyBrowse';
+  applyBrowseFilterButton.textContent = t('applyBrowse');
+  entryGateSection.hidden = view !== 'entry';
+  browseSection.hidden = view !== 'browse';
+  registerSection.hidden = view !== 'register';
+  resultsSection.hidden = true;
+  browseFilterStatus.hidden = true;
+  setMapVisible(keepMap);
 }
 
-function activateNearby(mode, origin) {
-  if (!Number.isFinite(calculateDistanceMeters(origin.lat, origin.lng, origin.lat, origin.lng))) {
-    setNearbyStatus('nearbyUnavailable', {}, 'error');
-    return;
-  }
-  clearTransit();
-  Object.assign(nearbyState, { active: true, mode, origin });
-  placeSortSelect.value = 'distance-asc';
-  nearbyClearButton.hidden = false;
-  nearbyLocateButton.closest('.nearby-panel')?.classList.add('is-active');
-  renderPlaces();
+function setBrowseStatus(key, params = {}, variant = 'default') {
+  browseFilterStatus.hidden = false;
+  browseFilterStatus.textContent = t(key, params);
+  browseFilterStatus.className = `status-message ${variant}`;
 }
-
-function setTransitStatus(key, params = {}, variant = 'default') {
-  transitStatus.hidden = false;
-  transitStatus.dataset.i18nKey = key;
-  transitStatus.textContent = t(key, params);
-  transitStatus.className = 'status-message nearby-status';
-  if (variant !== 'default') transitStatus.classList.add(variant);
-}
-function clearTransit() {
-  transitRequest++;
-  Object.assign(transitState, { active: false, mode: null, origin: null });
-  transitClearButton.hidden = true;
-  transitStatus.hidden = true;
-  transitRouteLayer?.clearLayers();
-  if (placeSortSelect.value === 'duration-asc') placeSortSelect.value = 'default';
-}
-async function activateTransit(mode, origin, request) {
-  try {
-    transitIndexPromise ||= fetch('./data/transit-sg.json').then(response => { if (!response.ok) throw new Error('Transit data unavailable'); return response.json(); }).then(buildTransitIndex).catch(error => { transitIndexPromise = null; throw error; });
-    const index = await transitIndexPromise;
-    if (request !== transitRequest) return;
-    transitIndex = index;
-    stopNearbyRequest();
-    Object.assign(nearbyState, { active: false, mode: null, origin: null });
-    nearbyClearButton.hidden = true;
-    nearbyStatus.hidden = true;
-    nearbyLocateButton.closest('.nearby-panel')?.classList.remove('is-active');
-    Object.assign(transitState, { active: true, mode, origin });
-    transitClearButton.hidden = false;
-    placeSortSelect.value = 'duration-asc';
-    renderPlaces();
-  } catch (error) { if (request === transitRequest) setTransitStatus('transitError', {}, 'error'); }
-}
-transitLocateButton.addEventListener('click', () => {
-  const request = ++transitRequest;
-  setTransitStatus('transitLoading');
-  if (!navigator.geolocation) { setTransitStatus('transitError', {}, 'error'); return; }
-  navigator.geolocation.getCurrentPosition(position => { if (request === transitRequest) activateTransit('gps', { lat: position.coords.latitude, lng: position.coords.longitude }, request); }, () => { if (request === transitRequest) setTransitStatus('transitError', {}, 'error'); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
-});
-transitCenterButton.addEventListener('click', () => {
-  const request = ++transitRequest;
-  setTransitStatus('transitLoading');
-  const { lat, lng } = map.getCenter();
-  activateTransit('center', { lat, lng }, request);
-});
-transitModeSelect.addEventListener('change', () => { transitState.transitMode = transitModeSelect.value; if (transitState.active) renderPlaces(); });
-transitTimeSelect.addEventListener('change', () => { transitState.maxMinutes = Number(transitTimeSelect.value); if (transitState.active) renderPlaces(); });
-transitClearButton.addEventListener('click', () => { clearTransit(); renderPlaces(); });
-
-nearbyLocateButton.addEventListener('click', () => {
-  if (!navigator.geolocation) { setNearbyStatus('nearbyUnsupported', {}, 'error'); return; }
-  const request = ++nearbyRequest;
-  nearbyLocateButton.disabled = true;
-  nearbyLocateButton.dataset.i18nKey = 'nearbyLoading';
-  nearbyLocateButton.textContent = t('nearbyLoading');
-  navigator.geolocation.getCurrentPosition((position) => {
-    if (request !== nearbyRequest) return;
-    stopNearbyRequest();
-    activateNearby('gps', { lat: position.coords.latitude, lng: position.coords.longitude });
-  }, (error) => {
-    if (request !== nearbyRequest) return;
-    stopNearbyRequest();
-    setNearbyStatus(error.code === 1 ? 'nearbyDenied' : error.code === 3 ? 'nearbyTimeout' : 'nearbyUnavailable', {}, 'error');
-  }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
-});
-nearbyCenterButton.addEventListener('click', () => {
-  stopNearbyRequest();
-  const { lat, lng } = map.getCenter();
-  activateNearby('center', { lat, lng });
-});
-nearbyRadiusSelect.addEventListener('change', () => {
-  nearbyState.radiusMeters = Number(nearbyRadiusSelect.value);
-  if (nearbyState.active) renderPlaces();
-});
-nearbyClearButton.addEventListener('click', () => {
-  stopNearbyRequest();
+function setNearbyStatus(key, params, variant) { setBrowseStatus(key, params, variant); }
+function setTransitStatus(key, params, variant) { setBrowseStatus(key, params, variant); }
+function clearFilters() {
   Object.assign(nearbyState, { active: false, mode: null, origin: null });
-  if (placeSortSelect.value === 'distance-asc') placeSortSelect.value = 'default';
-  nearbyClearButton.hidden = true;
-  nearbyLocateButton.closest('.nearby-panel')?.classList.remove('is-active');
-  nearbyStatus.hidden = true;
+  Object.assign(transitState, { active: false, mode: null, origin: null });
+  transitRouteLayer?.clearLayers();
+}
+function updateFilterControls() {
+  document.querySelectorAll('[data-filter-mode]').forEach(button => {
+    const active = button.dataset.filterMode === filterMode;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+  document.querySelectorAll('[data-origin-mode]').forEach(button => {
+    const active = button.dataset.originMode === originMode;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+  document.getElementById('originControlGroup').hidden = filterMode === 'all';
+  originHubSelect.hidden = originMode !== 'hub';
+  document.getElementById('radiusOptionsGroup').hidden = filterMode !== 'radius';
+  document.getElementById('transitOptionsGroup').hidden = filterMode !== 'transit';
+}
+function revealResults() {
+  resultsSection.hidden = false;
+  setMapVisible(true);
   renderPlaces();
+}
+document.getElementById('enterBrowseButton').addEventListener('click', () => showView('browse'));
+document.getElementById('enterRegisterButton').addEventListener('click', () => showView('register'));
+document.getElementById('switchToBrowseButton').addEventListener('click', () => showView('browse'));
+document.getElementById('switchToRegisterButton').addEventListener('click', () => showView('register'));
+document.querySelectorAll('.back-to-entry').forEach(button => button.addEventListener('click', () => showView('entry')));
+document.querySelectorAll('[data-filter-mode]').forEach(button => button.addEventListener('click', () => { filterMode = button.dataset.filterMode; updateFilterControls(); }));
+document.querySelectorAll('[data-origin-mode]').forEach(button => button.addEventListener('click', () => { originMode = button.dataset.originMode; updateFilterControls(); }));
+document.getElementById('collapseResultsButton').addEventListener('click', () => { browseRequest++; applyBrowseFilterButton.disabled = false; applyBrowseFilterButton.dataset.i18nKey = 'applyBrowse'; applyBrowseFilterButton.textContent = t('applyBrowse'); resultsSection.hidden = true; setMapVisible(false); });
+document.getElementById('showAllPlacesButton').addEventListener('click', () => {
+  browseRequest++;
+  applyBrowseFilterButton.disabled = false;
+  applyBrowseFilterButton.dataset.i18nKey = 'applyBrowse';
+  applyBrowseFilterButton.textContent = t('applyBrowse');
+  filterMode = 'all'; updateFilterControls();
+  placeSearchInput.value = ''; placeSortSelect.value = 'default';
+  clearFilters(); browseFilterStatus.hidden = true; revealResults();
+});
+applyBrowseFilterButton.addEventListener('click', async () => {
+  const request = ++browseRequest;
+  const mode = filterMode, originChoice = originMode;
+  browseFilterStatus.hidden = true;
+  if (mode === 'all') { clearFilters(); revealResults(); return; }
+  applyBrowseFilterButton.disabled = true;
+  applyBrowseFilterButton.dataset.i18nKey = 'browseLoading';
+  applyBrowseFilterButton.textContent = t('browseLoading');
+  setBrowseStatus('browseLoading');
+  try {
+    let origin;
+    if (originChoice === 'gps') {
+      if (!navigator.geolocation) throw new Error('location');
+      const position = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }));
+      origin = { lat: position.coords.latitude, lng: position.coords.longitude };
+    } else if (originHubSelect.value === 'map-center') {
+      const center = mapPanel.hidden ? { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] } : map.getCenter();
+      origin = { lat: center.lat, lng: center.lng };
+    } else {
+      const [lat, lng] = originHubSelect.value.split(',').map(Number);
+      origin = { lat, lng };
+    }
+    if (request !== browseRequest) return;
+    if (mode === 'transit') {
+      try {
+        transitIndexPromise ||= fetch('./data/transit-sg.json').then(response => { if (!response.ok) throw new Error('transit'); return response.json(); }).then(buildTransitIndex).catch(error => { transitIndexPromise = null; throw error; });
+        transitIndex = await transitIndexPromise;
+      } catch { throw new Error('transit'); }
+    }
+    if (request !== browseRequest) return;
+    clearFilters();
+    if (mode === 'radius') {
+      Object.assign(nearbyState, { active: true, mode: originChoice, origin, radiusMeters: Number(nearbyRadiusSelect.value) });
+      placeSortSelect.value = 'distance-asc';
+    } else {
+      Object.assign(transitState, { active: true, mode: originChoice, origin, transitMode: transitModeSelect.value, maxMinutes: Number(transitTimeSelect.value) });
+      placeSortSelect.value = 'duration-asc';
+    }
+    revealResults();
+  } catch (error) {
+    if (request === browseRequest) setBrowseStatus(error.message === 'transit' ? 'browseTransitError' : 'browseError', {}, 'error');
+  } finally {
+    if (request === browseRequest) {
+      applyBrowseFilterButton.disabled = false;
+      applyBrowseFilterButton.dataset.i18nKey = 'applyBrowse';
+      applyBrowseFilterButton.textContent = t('applyBrowse');
+    }
+  }
 });
 
-placeSearchInput.addEventListener('input', renderPlaces);
-placeSortSelect.addEventListener('change', renderPlaces);
+placeSearchInput.addEventListener('input', () => { if (!resultsSection.hidden) renderPlaces(); });
+placeSortSelect.addEventListener('change', () => { if (!resultsSection.hidden) renderPlaces(); });
+[nearbyRadiusSelect, transitModeSelect, transitTimeSelect, originHubSelect].forEach((control) => {
+  control.addEventListener('change', () => {
+    if (!resultsSection.hidden && filterMode !== 'all') {
+      applyBrowseFilterButton.click();
+    }
+  });
+});
 runOcrButton.addEventListener('click', handleRunOcr);
 previewButton.addEventListener('click', handlePreview);
 saveParsedPlaceButton.addEventListener('click', handleSave);

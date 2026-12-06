@@ -1053,3 +1053,21 @@ summary:focus-visible {
 #transitClearButton { grid-column: 1 / -1; }
 .place-transit-badge { display: inline-block; margin-top: 8px; padding: 4px 8px; border-radius: 12px; background: rgba(6, 182, 212, 0.14); color: #a5f3fc; font-size: 12px; font-weight: 600; }
 .place-transit-route-hint { margin: 6px 0 0; color: var(--text-muted); font-size: 12px; line-height: 1.45; }
+
+[hidden] { display: none !important; }
+.app-shell.is-map-hidden { grid-template-columns: minmax(0, 620px); justify-content: center; }
+.app-shell.is-map-hidden .sidebar { width: 100%; margin: 0 auto; }
+#registerSection, #browseSection { display: grid; gap: 18px; }
+.utility-bar, .mode-bar, .filter-group { display: flex; gap: 8px; align-items: center; }
+.utility-bar { justify-content: space-between; }
+.mode-bar { flex-wrap: wrap; }
+.entry-actions { display: grid; gap: 8px; }
+.entry-actions button { min-height: 48px; }
+.filter-group { flex-wrap: wrap; margin-bottom: 12px; }
+.filter-group button { flex: 1; min-height: 44px; }
+.filter-group button.active { border-color: #a5b4fc; background: #373c68; }
+#browseFilterPanel select:not(#placeSortSelect) { width: 100%; min-height: 44px; margin-bottom: 12px; padding: 10px 12px; border: 1px solid var(--line-soft); border-radius: 12px; background: #151722; color: var(--text); font: inherit; }
+#collapseResultsButton { min-height: 44px; white-space: nowrap; flex-shrink: 0; }
+@media (max-width: 1200px) {
+  .place-list { max-height: 48vh; overflow-y: auto; padding-right: 4px; }
+}

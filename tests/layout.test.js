@@ -11,7 +11,7 @@ test('index starts with upload-first mobile flow and reveals later steps progres
   assert.ok(heroSection, 'hero section should exist');
   assert.match(heroSection[1], /data-i18n-key="heroTitle"/, 'hero title should be localizable');
   assert.match(heroSection[1], /for="imageUpload"[^>]*data-i18n-key="step1Action"/, 'image upload action should stay visible at the top');
-  assert.match(heroSection[1], /id="languageToggleButton"/, 'language toggle button should stay visible in the hero section');
+  assert.match(html, /id="languageToggleButton"/, 'language toggle should remain available across views');
   assert.doesNotMatch(heroSection[1], /id="runOcrButton"/, 'OCR button should not stay crowded in the top hero section');
   assert.doesNotMatch(heroSection[1], /id="previewButton"/, 'preview button should not stay crowded in the top hero section');
   assert.doesNotMatch(heroSection[1], /id="saveParsedPlace"/, 'save button should not stay crowded in the top hero section');
@@ -196,18 +196,17 @@ test('place list provides localized search, sorting, and rating controls', () =>
   assert.match(appJs, /place-category-badge/);
 });
 
-test('nearby controls and distance utilities are wired into the place list', () => {
-  for (const id of ['nearbyLocateButton', 'nearbyCenterButton', 'nearbyRadiusSelect', 'nearbyClearButton']) {
+test('entry and unified browse controls start with results and map hidden', () => {
+  for (const id of ['entryGateSection', 'enterBrowseButton', 'enterRegisterButton', 'browseFilterPanel', 'filterModeGroup', 'originControlGroup', 'originHubSelect', 'applyBrowseFilterButton', 'showAllPlacesButton', 'collapseResultsButton', 'nearbyRadiusSelect', 'transitModeSelect', 'transitTimeSelect']) {
     assert.match(html, new RegExp(`id="${id}"`));
   }
-  assert.match(html, /value="distance-asc"/);
-  assert.match(appJs, /from '\.\/geo-utils\.js'/);
+  assert.match(html, /id="mapPanel"[^>]*hidden/);
+  assert.match(html, /id="resultsSection"[^>]*hidden/);
+  assert.match(html, /class="app-shell is-map-hidden"/);
+  for (const mode of ['all', 'radius', 'transit']) assert.match(html, new RegExp(`data-filter-mode="${mode}"`));
+  for (const mode of ['gps', 'hub']) assert.match(html, new RegExp(`data-origin-mode="${mode}"`));
+  assert.match(appJs, /map\.invalidateSize\(\)/);
   assert.match(appJs, /filterPlacesWithinRadius\(/);
+  assert.match(appJs, /findDirectTransitPlaces\(/);
   assert.match(appJs, /place-distance-badge/);
-});
-
-test('direct transit controls are present', () => {
-  for (const id of ['transitLocateButton', 'transitCenterButton', 'transitModeSelect', 'transitTimeSelect', 'transitClearButton', 'transitStatus']) {
-    assert.match(html, new RegExp(`id=["']${id}["']`));
-  }
 });
