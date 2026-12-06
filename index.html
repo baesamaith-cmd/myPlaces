@@ -3,7 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>myPlaces</title>
+    <meta name="theme-color" content="#f6f4ef" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta property="og:title" content="myPlaces — 싱가포르 맛집 지도" />
+    <meta property="og:description" content="저장한 맛집을 거리·대중교통 직통 기준으로 지도 위에서 빠르게 확인하는 서비스" />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c2410c'/%3E%3Cpath d='M16 7a6 6 0 0 0-6 6c0 4.5 6 12 6 12s6-7.5 6-12a6 6 0 0 0-6-6zm0 8.2a2.2 2.2 0 1 1 0-4.4 2.2 2.2 0 0 1 0 4.4z' fill='%23fff'/%3E%3C/svg%3E" />
+    <title>myPlaces — 싱가포르 맛집 지도</title>
     <meta
       name="description"
       content="저장한 맛집을 지도 위에서 빠르게 확인하는 GitHub Pages용 MVP"
@@ -20,15 +26,19 @@
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
       crossorigin=""
     />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV" crossorigin="" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" integrity="sha384-wgw+aLYNQ7dlhK47ZPK7FRACiq7ROZwgFNg0m04avm4CaXS+Z9Y7nMu8yNjBKYC+" crossorigin="" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <div class="page-glow page-glow-left"></div>
-    <div class="page-glow page-glow-right"></div>
+    <a class="skip-link" href="#mainContent" data-i18n-key="skipToContent">본문 바로가기</a>
+    <noscript><p class="noscript-banner">이 페이지는 지도와 장소 검색을 위해 JavaScript가 필요합니다.</p></noscript>
+    <div class="page-glow page-glow-left" aria-hidden="true"></div>
+    <div class="page-glow page-glow-right" aria-hidden="true"></div>
 
     <div class="app-shell is-map-hidden">
-      <aside class="sidebar">
-        <div class="hero-topline utility-bar"><p class="eyebrow">myPlaces</p><button id="languageToggleButton" type="button" class="lang-toggle-button" data-i18n-aria-label="languageToggleAriaLabel">English</button></div>
+      <aside class="sidebar" id="mainContent" tabindex="-1">
+        <header class="hero-topline utility-bar"><p class="eyebrow">myPlaces</p><button id="languageToggleButton" type="button" class="lang-toggle-button" data-i18n-aria-label="languageToggleAriaLabel">English</button></header>
         <section id="entryGateSection" class="panel entry-gate-card">
           <h1 data-i18n-key="entryTitle">어떻게 시작할까요?</h1>
           <div class="entry-actions">
@@ -41,7 +51,7 @@
         <section class="hero-card panel">
 
 
-          <h1 data-i18n-key="heroTitle">맛집 캡처를 지도에 바로 저장하기</h1>
+          <h2 class="hero-title-heading" data-i18n-key="heroTitle">맛집 캡처를 지도에 바로 저장하기</h2>
           <p class="subtitle" data-i18n-key="heroSubtitle">스크린샷 업로드 → 글자 인식 → 주소 확인 → 저장</p>
 
           <div class="hero-upload-action">
@@ -172,15 +182,15 @@
               <button type="button" class="secondary-button active" data-filter-mode="all" aria-pressed="true" data-i18n-key="filterAll">전체 · 키워드</button><button type="button" class="secondary-button" data-filter-mode="radius" aria-pressed="false" data-i18n-key="filterRadius">거리 반경</button><button type="button" class="secondary-button" data-filter-mode="transit" aria-pressed="false" data-i18n-key="filterTransit">환승 없는 직통</button>
             </div>
             <div id="originControlGroup" hidden><div class="filter-group" role="group" aria-label="Origin"><button type="button" class="secondary-button active" data-origin-mode="gps" aria-pressed="true" data-i18n-key="originGps">내 현재 위치</button><button type="button" class="secondary-button" data-origin-mode="hub" aria-pressed="false" data-i18n-key="originHub">지역 · 지도 기준</button></div>
-              <select id="originHubSelect" aria-label="Origin area" hidden><option value="1.2764,103.8457" data-i18n-key="hubTanjong">탄종파가 · 차이나타운</option><option value="1.3048,103.8318" data-i18n-key="hubOrchard">오차드</option><option value="1.3005,103.8560" data-i18n-key="hubBugis">부기스</option><option value="1.2834,103.8607" data-i18n-key="hubMarina">마리나베이</option><option value="1.3177,103.8926" data-i18n-key="hubPaya">파야레바</option><option value="1.3691,103.8454" data-i18n-key="hubAng">앙모키오</option><option value="1.3329,103.7436" data-i18n-key="hubJurong">주롱 이스트</option><option value="map-center" data-i18n-key="hubMap">현재 지도 중심</option></select>
+              <label class="field-label" for="originHubSelect" id="originHubLabel" hidden data-i18n-key="originArea">기준 지역</label><select id="originHubSelect" aria-label="Origin area" hidden><option value="1.2764,103.8457" data-i18n-key="hubTanjong">탄종파가 · 차이나타운</option><option value="1.3048,103.8318" data-i18n-key="hubOrchard">오차드</option><option value="1.3005,103.8560" data-i18n-key="hubBugis">부기스</option><option value="1.2834,103.8607" data-i18n-key="hubMarina">마리나베이</option><option value="1.3177,103.8926" data-i18n-key="hubPaya">파야레바</option><option value="1.3691,103.8454" data-i18n-key="hubAng">앙모키오</option><option value="1.3329,103.7436" data-i18n-key="hubJurong">주롱 이스트</option><option value="map-center" data-i18n-key="hubMap">현재 지도 중심</option></select>
             </div>
-            <div id="radiusOptionsGroup" hidden><select id="nearbyRadiusSelect" aria-label="검색 반경" data-i18n-aria-label="nearbyRadius"><option value="500">500m</option><option value="1000" selected>1km</option><option value="2000">2km</option><option value="3000">3km</option><option value="5000">5km</option><option value="10000">10km</option></select></div>
-            <div id="transitOptionsGroup" hidden>              <select id="transitModeSelect" aria-label="교통 수단" data-i18n-aria-label="transitMode"><option value="all" data-i18n-key="transitAll">전체</option><option value="bus" data-i18n-key="transitBus">버스</option><option value="rail" data-i18n-key="transitRail">MRT·LRT</option></select>
-              <select id="transitTimeSelect" aria-label="이동 시간" data-i18n-aria-label="transitTime"><option value="15" data-i18n-key="transit15">15분 이내</option><option value="20" data-i18n-key="transit20">20분 이내</option><option value="30" data-i18n-key="transit30" selected>30분 이내</option><option value="45" data-i18n-key="transit45">45분 이내</option><option value="0" data-i18n-key="transitUnlimited">전체 직통</option></select>
+            <div id="radiusOptionsGroup" hidden><label class="field-label" for="nearbyRadiusSelect" data-i18n-key="nearbyRadius">검색 반경</label><select id="nearbyRadiusSelect" aria-label="검색 반경" data-i18n-aria-label="nearbyRadius"><option value="500">500m</option><option value="1000" selected>1km</option><option value="2000">2km</option><option value="3000">3km</option><option value="5000">5km</option><option value="10000">10km</option></select></div>
+            <div id="transitOptionsGroup" hidden><label class="field-label" for="transitModeSelect" data-i18n-key="transitMode">교통 수단</label><select id="transitModeSelect" aria-label="교통 수단" data-i18n-aria-label="transitMode"><option value="all" data-i18n-key="transitAll">전체</option><option value="bus" data-i18n-key="transitBus">버스</option><option value="rail" data-i18n-key="transitRail">MRT·LRT</option></select>
+              <label class="field-label" for="transitTimeSelect" data-i18n-key="maxTravelTime">최대 이동시간</label><select id="transitTimeSelect" aria-label="이동 시간" data-i18n-aria-label="transitTime"><option value="15" data-i18n-key="transit15">15분 이내</option><option value="20" data-i18n-key="transit20">20분 이내</option><option value="30" data-i18n-key="transit30" selected>30분 이내</option><option value="45" data-i18n-key="transit45">45분 이내</option><option value="0" data-i18n-key="transitUnlimited">전체 직통</option></select>
 </div>
           <div class="list-toolbar">
             <input id="placeSearchInput" type="search" placeholder="장소 검색" data-i18n-placeholder="searchPlaces" data-i18n-aria-label="searchPlaces" aria-label="장소 검색" />
-            <select id="placeSortSelect" data-i18n-aria-label="sortPlaces" aria-label="정렬">
+            <label class="field-label" for="placeSortSelect" data-i18n-key="sortPlaces">정렬 기준</label><select id="placeSortSelect" data-i18n-aria-label="sortPlaces" aria-label="정렬">
               <option value="default" data-i18n-key="sortDefault">기본순</option>
               <option value="rating-desc" data-i18n-key="sortRating">평점 높은순</option>
               <option value="reviews-desc" data-i18n-key="sortReviews">리뷰 많은순</option>
@@ -188,10 +198,12 @@
               <option value="distance-asc" data-i18n-key="sortDistance">거리 가까운순</option>
             </select>
           </div>
+            <label class="checkbox-row"><input id="excludeClosedToggle" type="checkbox" checked /> <span data-i18n-key="excludeClosed">폐업·임시휴업 제외</span></label>
             <div class="entry-actions"><button id="applyBrowseFilterButton" type="button" class="primary-button" data-i18n-key="applyBrowse">필터 적용해서 지도와 보기</button><button id="showAllPlacesButton" type="button" class="secondary-button" data-i18n-key="showAll">전체 장소 바로 보기</button></div>
             <p id="browseFilterStatus" class="status-message" aria-live="polite" hidden></p>
             </div>
           </section>
+          <section id="selectedPlacePanel" class="panel selected-place-panel" hidden></section>
           <section id="resultsSection" class="panel list-panel" hidden>
             <div class="list-header"><div><p class="section-kicker" data-i18n-key="collectionKicker">Collection</p><h2 data-i18n-key="savedPlacesTitle">저장된 장소</h2></div><span id="placeCount">0개</span></div>
             <ul id="placeList" class="place-list"></ul>
@@ -212,19 +224,19 @@
             </div>
           </div>
           <div id="map" aria-label="맛집 지도" data-i18n-aria-label="mapAriaLabel"></div>
-          <section id="selectedPlacePanel" class="panel selected-place-panel" hidden></section>
         </section>
       </main>
     </div>
 
-    <script
+    <script defer
       src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
       integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
       crossorigin=""
     ></script>
-    <script src="https://unpkg.com/tesseract.js@5/dist/tesseract.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="./config.js"></script>
+    <script defer src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr" crossorigin=""></script>
+    <script defer src="https://unpkg.com/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script defer src="./config.js"></script>
     <script type="module" src="./app.js"></script>
   </body>
 </html>

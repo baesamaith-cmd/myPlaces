@@ -39,11 +39,18 @@ test('buildPlaceActionLinks falls back to address when coordinates are unavailab
     viewUrl:
       'https://www.google.com/maps/search/?api=1&query=3%20Yung%20Sheng%20Rd%2C%20Singapore%20618499',
     directionsUrl:
-      'https://www.google.com/maps/dir/?api=1&destination=3%20Yung%20Sheng%20Rd%2C%20Singapore%20618499',
+      'https://www.google.com/maps/dir/?api=1&destination=JJ%20Sarawak%20Noodle%2C%203%20Yung%20Sheng%20Rd%2C%20Singapore%20618499',
   });
 });
 
 test('buildGoogleMapsPlaceUrl prefers a valid HTTPS saved URL', () => {
   assert.equal(buildGoogleMapsPlaceUrl({ googleMapsUrl: 'https://maps.google.com/place/123', lat: 1, lng: 2 }), 'https://maps.google.com/place/123');
   assert.equal(buildGoogleMapsPlaceUrl({ googleMapsUrl: 'http://example.com', lat: 1, lng: 2 }), 'https://www.google.com/maps/search/?api=1&query=1%2C2');
+});
+
+
+test('named directions use the restaurant and pass origin and transit mode', () => {
+  const links = buildPlaceActionLinks({ name: 'Restaurant', lat: 1.3, lng: 103.8 }, { origin: { lat: 1.31, lng: 103.81 }, travelmode: 'transit' });
+  assert.equal(links.directionsUrl, 'https://www.google.com/maps/dir/?api=1&destination=Restaurant%2C%20Singapore&origin=1.31,103.81&travelmode=transit');
+  assert.match(buildGoogleMapsDirectionsUrl({ name: 'Cafe', lat: 40, lng: -74 }), /Cafe%2C%2040%2C-74/);
 });

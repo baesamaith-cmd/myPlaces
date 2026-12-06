@@ -215,3 +215,38 @@ test('revealing results keeps the list hidden', () => {
   assert.match(appJs, /function revealResults\(\)\s*\{\s*resultsSection\.hidden = true/);
   assert.match(html, /id="selectedPlacePanel"[^>]*hidden/);
 });
+
+
+test('browse provides closed-place filtering and clustered markers with tooltips', () => {
+  assert.match(html, /id="excludeClosedToggle"[^>]*checked/);
+  assert.match(html, /id="selectedPlacePanel"[^>]*hidden/);
+  assert.match(appJs, /markerClusterGroup/);
+  assert.match(appJs, /marker\.bindTooltip/);
+});
+
+test('index, css, and app pass Front-End Checklist invariants', () => {
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.equal((html.match(/<h1\b/g) || []).length, 1);
+  assert.match(html, /<link\b[^>]*rel="icon"[^>]*type="image\/svg\+xml"[^>]*href="data:image\/svg\+xml,/);
+  assert.match(html, /<meta\b[^>]*name="referrer"[^>]*content="strict-origin-when-cross-origin"/);
+  assert.match(html, /<meta\b[^>]*property="og:title"/);
+  assert.match(html, /<a\b[^>]*class="skip-link"[^>]*href="#mainContent"/);
+  assert.match(html, /<noscript>[\s\S]*?<\/noscript>/);
+  for (const asset of ['MarkerCluster.css', 'MarkerCluster.Default.css', 'leaflet.markercluster.js']) {
+    const tag = html.match(new RegExp(`<[^>]*${asset.replaceAll('.', '\\.')}"[^>]*>`));
+    assert.ok(tag, `${asset} should be present`);
+    assert.match(tag[0], /integrity="sha384-[^"]+"/);
+    assert.match(tag[0], /crossorigin=""/);
+  }
+  const classicScripts = [...html.matchAll(/<script\b(?![^>]*type="module")[^>]*>/g)];
+  assert.equal(classicScripts.length, 5);
+  for (const [tag] of classicScripts) assert.match(tag, /\bdefer\b/);
+  assert.match(css, /--text-muted:\s*#57534e\b/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(appJs, /prefers-reduced-motion:\s*reduce/);
+  for (const action of ['place-edit-button primary-button', 'place-action-link primary-button', 'place-action-link secondary-button directions-action']) {
+    const tag = appJs.match(new RegExp(`class="${action}"[^>]*>`));
+    assert.ok(tag, `${action} should be present`);
+    assert.match(tag[0], /aria-label="\$\{escapeHtml\(`\$\{place\.name\}/);
+  }
+});
