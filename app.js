@@ -17,7 +17,7 @@ const DEFAULT_ZOOM = 12;
 
 const translations = {
   ko: {
-    entryTitle: '어떻게 시작할까요?', enterBrowse: '등록된 장소 보기', enterRegister: '내 장소 등록하기', backToEntry: '← 처음으로', switchBrowse: '등록된 장소 보기', switchRegister: '내 장소 등록하기', filterAll: '전체 · 키워드', filterRadius: '거리 반경', filterTransit: '환승 없는 직통', originGps: '내 현재 위치', originHub: '지역 · 지도 기준', hubTanjong: '탄종파가 · 차이나타운', hubOrchard: '오차드', hubBugis: '부기스', hubMarina: '마리나베이', hubPaya: '파야레바', hubAng: '앙모키오', hubJurong: '주롱 이스트', hubMap: '현재 지도 중심', applyBrowse: '필터 적용해서 지도와 보기', showAll: '전체 장소 바로 보기', collapseResults: '목록·지도 닫기', browseLoading: '위치와 데이터를 확인 중…', browseError: '위치를 확인할 수 없습니다. 지역 · 지도 기준으로 전환하거나 다시 시도해 주세요.', browseTransitError: '교통 데이터를 불러올 수 없습니다. 다시 시도해 주세요.',
+    entryTitle: '어떻게 시작할까요?', enterBrowse: '등록된 장소 보기', enterRegister: '내 장소 등록하기', backToEntry: '← 처음으로', switchBrowse: '등록된 장소 보기', switchRegister: '내 장소 등록하기', filterAll: '전체 · 키워드', filterRadius: '거리 반경', filterTransit: '환승 없는 직통', originGps: '내 현재 위치', originHub: '지역 · 지도 기준', hubTanjong: '탄종파가 · 차이나타운', hubOrchard: '오차드', hubBugis: '부기스', hubMarina: '마리나베이', hubPaya: '파야레바', hubAng: '앙모키오', hubJurong: '주롱 이스트', hubMap: '현재 지도 중심', applyBrowse: '필터 적용해서 지도와 보기', showAll: '전체 장소 바로 보기', collapseResults: '지도 닫기', browseLoading: '위치와 데이터를 확인 중…', browseError: '위치를 확인할 수 없습니다. 지역 · 지도 기준으로 전환하거나 다시 시도해 주세요.', browseTransitError: '교통 데이터를 불러올 수 없습니다. 다시 시도해 주세요.',
     heroChip: '싱가포르 맛집 지도',
     heroTitle: '맛집 캡처를 지도에 바로 저장하기',
     heroSubtitle: '스크린샷 업로드 → 글자 인식 → 주소 확인 → 저장',
@@ -126,7 +126,7 @@ const translations = {
     languageToggleAriaLabel: '한/영 전환',
   },
   en: {
-    entryTitle: 'How would you like to start?', enterBrowse: 'Browse saved places', enterRegister: 'Register a place', backToEntry: '← Back to start', switchBrowse: 'Browse saved places', switchRegister: 'Register a place', filterAll: 'All · Keyword', filterRadius: 'Distance radius', filterTransit: 'Direct transit', originGps: 'My location', originHub: 'Area / Map', hubTanjong: 'Tanjong Pagar', hubOrchard: 'Orchard', hubBugis: 'Bugis', hubMarina: 'Marina Bay', hubPaya: 'Paya Lebar', hubAng: 'Ang Mo Kio', hubJurong: 'Jurong East', hubMap: 'Map center', applyBrowse: 'Apply filter & view on map', showAll: 'Show all places', collapseResults: 'Close list & map', browseLoading: 'Checking location and data…', browseError: 'Location unavailable. Switch to Area / Map or try again.', browseTransitError: 'Could not load transit data. Please try again.',
+    entryTitle: 'How would you like to start?', enterBrowse: 'Browse saved places', enterRegister: 'Register a place', backToEntry: '← Back to start', switchBrowse: 'Browse saved places', switchRegister: 'Register a place', filterAll: 'All · Keyword', filterRadius: 'Distance radius', filterTransit: 'Direct transit', originGps: 'My location', originHub: 'Area / Map', hubTanjong: 'Tanjong Pagar', hubOrchard: 'Orchard', hubBugis: 'Bugis', hubMarina: 'Marina Bay', hubPaya: 'Paya Lebar', hubAng: 'Ang Mo Kio', hubJurong: 'Jurong East', hubMap: 'Map center', applyBrowse: 'Apply filter & view on map', showAll: 'Show all places', collapseResults: 'Close map', browseLoading: 'Checking location and data…', browseError: 'Location unavailable. Switch to Area / Map or try again.', browseTransitError: 'Could not load transit data. Please try again.',
     heroChip: 'Singapore Food Map',
     heroTitle: 'Save screenshot finds to your map',
     heroSubtitle: 'Upload a screenshot → read the text → check the address → save',
@@ -336,6 +336,34 @@ const browseSection = document.getElementById('browseSection');
 const registerSection = document.getElementById('registerSection');
 const resultsSection = document.getElementById('resultsSection');
 const mapPanel = document.getElementById('mapPanel');
+const selectedPlacePanel = document.getElementById('selectedPlacePanel');
+const browseSummaryBar = document.getElementById('browseSummaryBar');
+const browseSummaryText = document.getElementById('browseSummaryText');
+const browseFilterFormBody = document.getElementById('browseFilterFormBody');
+const toggleFilterBodyButton = document.getElementById('toggleFilterBodyButton');
+const toggleResultsListButton = document.getElementById('toggleResultsListButton');
+let resultCount = 0;
+let activeMarker = null;
+function updateBrowseSummary() {
+  const ko = currentLanguage === 'ko';
+  const label = transitState.active ? (ko ? '직통' : 'Direct') : nearbyState.active ? (ko ? `반경 ${(nearbyState.radiusMeters / 1000).toFixed(1)}km` : `Radius ${(nearbyState.radiusMeters / 1000).toFixed(1)}km`) : (ko ? '전체' : 'All');
+  const count = transitState.active || nearbyState.active || placeSearchInput.value.trim() ? `${resultCount} / ${allPlaces.length}` : resultCount;
+  browseSummaryText.textContent = `${label} · ${count}${ko ? '개' : ''}`;
+  toggleFilterBodyButton.textContent = ko ? '조건 변경' : 'Edit filters';
+  toggleFilterBodyButton.setAttribute('aria-expanded', String(!browseFilterFormBody.hidden));
+  toggleResultsListButton.textContent = resultsSection.hidden ? (ko ? `목록 보기 (${resultCount}개)` : `Show list (${resultCount})`) : (ko ? '목록 숨기기' : 'Hide list');
+  toggleResultsListButton.setAttribute('aria-expanded', String(!resultsSection.hidden));
+}
+function clearSelectedPlace() {
+  selectedPlacePanel.hidden = true;
+  selectedPlacePanel.innerHTML = '';
+  if (activeMarker) activeMarker.getElement()?.classList.remove('active-place-marker');
+  activeMarker = null;
+  setActiveCard(null);
+}
+function mobileScroll(element) {
+  if (window.matchMedia('(max-width: 760px)').matches) element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 let filterMode = 'all', originMode = 'gps', browseRequest = 0;
 const transitState = { active: false, mode: null, origin: null, transitMode: 'all', maxMinutes: 30 };
 let transitIndexPromise, transitIndex, transitRouteLayer;
@@ -587,6 +615,9 @@ function renderPlaces() {
   const sortField = { 'rating-desc': 'rating', 'reviews-desc': 'reviewCount' }[placeSortSelect.value];
   if (sortField) filteredPlaces.sort((a, b) => (Number.isFinite(b[sortField]) ? b[sortField] : -1) - (Number.isFinite(a[sortField]) ? a[sortField] : -1));
 
+  resultCount = filteredPlaces.length;
+  updateBrowseSummary();
+  clearSelectedPlace();
   const count = query || nearbyState.active || transitState.active ? `${filteredPlaces.length} / ${allPlaces.length}` : filteredPlaces.length;
   placeCount.textContent = t('placeCount', { count });
   if (nearbyState.active && nearbyState.origin) {
@@ -610,21 +641,24 @@ function renderPlaces() {
 
   filteredPlaces.forEach((place) => {
     const marker = L.marker([place.lat, place.lng]).addTo(map);
-    const actionLinks = buildPlaceActionLinks(place);
     marker.bindPopup(`
       <div>
         <h3 class="popup-title">${escapeHtml(place.name)}</h3>
-        <p class="popup-desc">${escapeHtml(buildDescription(place))}</p>
+        <p class="popup-desc">${escapeHtml([formatRatingLabel(place), place.directRoute && transitBadge(place.directRoute)].filter(Boolean).join(' · '))}</p>
       </div>
-    `);
+    `, {
+      maxWidth: 220,
+      autoPanPaddingTopLeft: [60, 56],
+      autoPanPaddingBottomRight: [24, 24],
+    });
     markers.push(marker);
     bounds.push([place.lat, place.lng]);
 
+    function createPlaceCardContent() {
+    const actionLinks = buildPlaceActionLinks(place);
     const ratingLabel = formatRatingLabel(place);
     const hasBadges = Boolean(ratingLabel || place.category || Number.isFinite(place.distanceMeters));
-    const item = document.createElement('li');
-    item.className = 'place-card';
-    item.innerHTML = `
+    return `
       <div class="place-card-glow"></div>
       <div class="place-card-head">
         <div>
@@ -670,6 +704,10 @@ function renderPlaces() {
       </div>
     `;
 
+    }
+    const item = document.createElement('li');
+    item.className = 'place-card';
+    item.innerHTML = createPlaceCardContent();
     const editButton = item.querySelector('.place-edit-button');
     editButton?.addEventListener('click', (event) => {
       event.stopPropagation();
@@ -682,11 +720,15 @@ function renderPlaces() {
       });
     });
 
-    item.addEventListener('click', (event) => {
-      if (isPlaceCardActionTarget(event.target)) {
-        return;
-      }
+    function selectPlace(fromList) {
+      clearSelectedPlace();
       setActiveCard(item);
+      activeMarker = marker;
+      marker.getElement()?.classList.add('active-place-marker');
+      selectedPlacePanel.innerHTML = `<div class="selected-place-header"><button id="closeSelectedPlaceButton" type="button" class="secondary-button">${currentLanguage === 'ko' ? '닫기' : 'Close'}</button></div><div class="place-card">${createPlaceCardContent()}</div>`;
+      selectedPlacePanel.hidden = false;
+      selectedPlacePanel.querySelector('#closeSelectedPlaceButton').addEventListener('click', () => { clearSelectedPlace(); transitRouteLayer?.clearLayers(); marker.closePopup(); });
+      selectedPlacePanel.querySelector('.place-edit-button').addEventListener('click', () => startEditingPlace(place));
       if (place.directRoute && transitRouteLayer) {
         transitRouteLayer.clearLayers();
         const r = place.directRoute;
@@ -703,13 +745,13 @@ function renderPlaces() {
           duration: 0.8,
         });
       }
-      marker.openPopup();
+      if (fromList) marker.openPopup();
+      mobileScroll(fromList ? mapPanel : selectedPlacePanel);
+    }
+    item.addEventListener('click', (event) => {
+      if (!isPlaceCardActionTarget(event.target)) selectPlace(true);
     });
-
-    marker.on('click', () => {
-      setActiveCard(item);
-      item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    });
+    marker.on('click', () => selectPlace(false));
     placeList.appendChild(item);
   });
 
@@ -1307,6 +1349,9 @@ function showView(view, keepMap = false) {
   browseSection.hidden = view !== 'browse';
   registerSection.hidden = view !== 'register';
   resultsSection.hidden = true;
+  browseSummaryBar.hidden = true;
+  browseFilterFormBody.hidden = false;
+  clearSelectedPlace();
   browseFilterStatus.hidden = true;
   setMapVisible(keepMap);
 }
@@ -1340,10 +1385,12 @@ function updateFilterControls() {
   document.getElementById('transitOptionsGroup').hidden = filterMode !== 'transit';
 }
 function revealResults() {
-  resultsSection.hidden = false;
+  resultsSection.hidden = true;
+  browseSummaryBar.hidden = false;
+  browseFilterFormBody.hidden = true;
   setMapVisible(true);
   renderPlaces();
-  resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  mobileScroll(mapPanel);
 }
 document.getElementById('enterBrowseButton').addEventListener('click', () => showView('browse'));
 document.getElementById('enterRegisterButton').addEventListener('click', () => showView('register'));
@@ -1352,7 +1399,9 @@ document.getElementById('switchToRegisterButton').addEventListener('click', () =
 document.querySelectorAll('.back-to-entry').forEach(button => button.addEventListener('click', () => showView('entry')));
 document.querySelectorAll('[data-filter-mode]').forEach(button => button.addEventListener('click', () => { filterMode = button.dataset.filterMode; updateFilterControls(); }));
 document.querySelectorAll('[data-origin-mode]').forEach(button => button.addEventListener('click', () => { originMode = button.dataset.originMode; updateFilterControls(); }));
-document.getElementById('collapseResultsButton').addEventListener('click', () => { browseRequest++; applyBrowseFilterButton.disabled = false; applyBrowseFilterButton.dataset.i18nKey = 'applyBrowse'; applyBrowseFilterButton.textContent = t('applyBrowse'); resultsSection.hidden = true; setMapVisible(false); });
+document.getElementById('collapseResultsButton').addEventListener('click', () => { browseRequest++; applyBrowseFilterButton.disabled = false; applyBrowseFilterButton.dataset.i18nKey = 'applyBrowse'; applyBrowseFilterButton.textContent = t('applyBrowse'); resultsSection.hidden = true; browseSummaryBar.hidden = true; browseFilterFormBody.hidden = false; clearSelectedPlace(); transitRouteLayer?.clearLayers(); setMapVisible(false); });
+toggleFilterBodyButton.addEventListener('click', () => { browseFilterFormBody.hidden = !browseFilterFormBody.hidden; updateBrowseSummary(); });
+toggleResultsListButton.addEventListener('click', () => { resultsSection.hidden = !resultsSection.hidden; updateBrowseSummary(); });
 document.getElementById('showAllPlacesButton').addEventListener('click', () => {
   browseRequest++;
   applyBrowseFilterButton.disabled = false;
@@ -1412,11 +1461,11 @@ applyBrowseFilterButton.addEventListener('click', async () => {
   }
 });
 
-placeSearchInput.addEventListener('input', () => { if (!resultsSection.hidden) renderPlaces(); });
-placeSortSelect.addEventListener('change', () => { if (!resultsSection.hidden) renderPlaces(); });
+placeSearchInput.addEventListener('input', () => { if (!mapPanel.hidden) renderPlaces(); });
+placeSortSelect.addEventListener('change', () => { if (!mapPanel.hidden) renderPlaces(); });
 [nearbyRadiusSelect, transitModeSelect, transitTimeSelect, originHubSelect].forEach((control) => {
   control.addEventListener('change', () => {
-    if (!resultsSection.hidden && filterMode !== 'all') {
+    if (!mapPanel.hidden && filterMode !== 'all') {
       applyBrowseFilterButton.click();
     }
   });

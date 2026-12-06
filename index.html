@@ -166,6 +166,8 @@
         <div id="browseSection" hidden>
           <div class="mode-bar"><button id="backToEntryButton" type="button" class="secondary-button back-to-entry" data-i18n-key="backToEntry">← 처음으로</button><button id="switchToRegisterButton" type="button" class="secondary-button" data-i18n-key="switchRegister">내 장소 등록하기</button></div>
           <section id="browseFilterPanel" class="panel filter-panel">
+            <div id="browseSummaryBar" hidden><span id="browseSummaryText"></span><button id="toggleFilterBodyButton" type="button" class="secondary-button"></button><button id="toggleResultsListButton" type="button" class="primary-button"></button><button id="collapseResultsButton" type="button" class="secondary-button" data-i18n-key="collapseResults">지도 닫기</button></div>
+            <div id="browseFilterFormBody">
             <div id="filterModeGroup" class="filter-group" role="group" aria-label="Filter mode">
               <button type="button" class="secondary-button active" data-filter-mode="all" aria-pressed="true" data-i18n-key="filterAll">전체 · 키워드</button><button type="button" class="secondary-button" data-filter-mode="radius" aria-pressed="false" data-i18n-key="filterRadius">거리 반경</button><button type="button" class="secondary-button" data-filter-mode="transit" aria-pressed="false" data-i18n-key="filterTransit">환승 없는 직통</button>
             </div>
@@ -188,9 +190,10 @@
           </div>
             <div class="entry-actions"><button id="applyBrowseFilterButton" type="button" class="primary-button" data-i18n-key="applyBrowse">필터 적용해서 지도와 보기</button><button id="showAllPlacesButton" type="button" class="secondary-button" data-i18n-key="showAll">전체 장소 바로 보기</button></div>
             <p id="browseFilterStatus" class="status-message" aria-live="polite" hidden></p>
+            </div>
           </section>
           <section id="resultsSection" class="panel list-panel" hidden>
-            <div class="list-header"><div><p class="section-kicker" data-i18n-key="collectionKicker">Collection</p><h2 data-i18n-key="savedPlacesTitle">저장된 장소</h2></div><span id="placeCount">0개</span><button id="collapseResultsButton" type="button" class="secondary-button" data-i18n-key="collapseResults">목록·지도 닫기</button></div>
+            <div class="list-header"><div><p class="section-kicker" data-i18n-key="collectionKicker">Collection</p><h2 data-i18n-key="savedPlacesTitle">저장된 장소</h2></div><span id="placeCount">0개</span></div>
             <ul id="placeList" class="place-list"></ul>
           </section>
         </div>
@@ -209,6 +212,7 @@
             </div>
           </div>
           <div id="map" aria-label="맛집 지도" data-i18n-aria-label="mapAriaLabel"></div>
+          <section id="selectedPlacePanel" class="panel selected-place-panel" hidden></section>
         </section>
       </main>
     </div>
