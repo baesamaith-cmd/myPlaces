@@ -75,6 +75,27 @@ GitHub 저장소 **Settings → Secrets and variables → Actions → Variables*
 npm test
 ```
 
+## 환승 포함 이동시간 데이터
+
+시간 필터는 약 500m 격자에 미리 계산한 도보·대중교통 시간을 사용합니다. 결과에는 환승이 포함되지만 실제 출발지와 목적지가 격자 중심으로 근사되므로 경계 부근에서는 실제 도달 가능한 장소도 제외될 수 있습니다. 싱가포르 현지 평일 오전 9시의 비공식 운행 모형 기준이며 실시간 지연과 운행 변경은 반영하지 않습니다. 계산할 수 없는 위치는 결과에서 제외됩니다. 앱은 필요한 출발지 격자 구간의 파일을 요청하므로 호스트가 대략적인 출발 지역을 알 수 있습니다.
+
+데이터 출처는 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) ([ODbL](https://opendatacommons.org/licenses/odbl/)), [비공식 싱가포르 GTFS](https://github.com/Vorld/singapore-gtfs)의 2026-07-12 시간표, [URA 2019 계획구역 경계](https://data.gov.sg/datasets/d_4765db0e87b9c86336792efe8a1f7a66/view)입니다. 경계는 [가공된 GeoJSON](https://github.com/yapweijun1996/Singapore-3D-Map-Demo/blob/main/docs/DATA.md)을 사용하며 해안선의 정확한 표현을 보장하지 않습니다. GTFS 시간표는 비공식 자료로 실제 운행과 다를 수 있습니다.
+
+생성에는 Java 21, `uv`, OSM PBF, GTFS ZIP 및 경계 GeoJSON이 필요합니다. 먼저 작은 실험을 실행할 수 있습니다.
+
+```bash
+JAVA_HOME="$(/usr/libexec/java_home -v 21)" uv run scripts/reachability.py \
+  --osm /path/to/Singapore.osm.pbf --gtfs /path/to/singapore-gtfs.zip \
+  --lat 1.3048 --lng 103.8318 --departure 2026-12-08T09:00 \
+  --output /tmp/myplaces-orchard.json
+```
+
+전체 데이터는 `scripts/build-travel-time-grid.py`로 생성하고 `scripts/finalize-travel-time-grid.py`로 검증·마스킹하여 `data/reachability/`에 배치합니다. 생성에는 시간이 오래 걸리며 입력 파일의 출처와 유효기간을 확인해야 합니다. 출발 시각은 싱가포르 현지 시각입니다.
+
+실제 경로 지도는 서버 측 OneMap 중계 서비스가 있을 때만 표시됩니다. 서비스는 `{ "origin": { "lat": ..., "lng": ... }, "destination": { "lat": ..., "lng": ... } }`를 POST로 받아 OneMap 대중교통 경로 응답을 반환해야 합니다. 주소는 로컬 `config.js`의 `window.MYPLACES_ROUTE_ENDPOINT` 또는 GitHub Actions 변수 `ROUTE_ENDPOINT`에 설정합니다. 토큰을 브라우저나 저장소에 넣지 말고, 서비스의 사용량 제한과 자동 토큰 갱신을 구성해야 합니다. 경로 요청 시 출발지와 목적지가 중계 서비스와 OneMap에 전달됩니다.
+
+`route-service/api/route.mjs`는 Vercel Node.js 함수용 중계 구현입니다. 서버의 비밀 환경변수 `ONEMAP_EMAIL`과 `ONEMAP_PASSWORD`를 사용해 토큰을 갱신하며, 만료되는 `ONEMAP_TOKEN`도 사용할 수 있습니다. 운영 함수에는 IP당 분당 30회 제한이 적용되어 있습니다. CORS는 브라우저 접근 제한일 뿐 API 남용 방지가 아닙니다. 고정 토큰을 사용한다면 만료 전에 교체해야 합니다.
+
 ## 문법 체크
 ```bash
 node --check app.js

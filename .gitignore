@@ -1,2 +1,4 @@
 .DS_Store
 supabase/.temp/
+route-service/.vercel/
+route-service/.env*

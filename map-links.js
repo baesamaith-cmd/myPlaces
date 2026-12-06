@@ -2,7 +2,7 @@ function buildQueryValue(place) {
   const lat = Number(place?.lat);
   const lng = Number(place?.lng);
 
-  if (Number.isFinite(lat) && Number.isFinite(lng)) {
+  if (place?.lat != null && place?.lng != null && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
     return `${lat},${lng}`;
   }
 
@@ -24,12 +24,7 @@ export function buildGoogleMapsPlaceUrl(place) {
 
 export function buildGoogleMapsDirectionsUrl(place, options = {}) {
   let destination = buildQueryValue(place);
-  if (place?.name) {
-    const lat = Number(place.lat), lng = Number(place.lng);
-    const hasCoordinates = place.lat != null && place.lng != null && Number.isFinite(lat) && Number.isFinite(lng);
-    const location = place.address || (hasCoordinates ? (lat >= 1.1 && lat <= 1.5 && lng >= 103.5 && lng <= 104.2 ? 'Singapore' : `${lat},${lng}`) : '');
-    destination = [place.name, location].filter(Boolean).join(', ');
-  }
+  if ((place?.lat == null || place?.lng == null) && place?.name && place?.address) destination = `${place.name}, ${place.address}`;
   let url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`;
   if (Number.isFinite(options?.origin?.lat) && Number.isFinite(options?.origin?.lng)) url += `&origin=${options.origin.lat},${options.origin.lng}`;
   if (options?.travelmode) url += `&travelmode=${encodeURIComponent(options.travelmode)}`;

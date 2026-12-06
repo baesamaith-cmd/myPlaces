@@ -1,4 +1,6 @@
 import { buildTransitIndex, findDirectTransitPlaces } from './transit-utils.js';
+import { filterPlacesByTravelTime, loadTravelTimeGrid, reachableGridRuns } from './travel-time-grid.js';
+import { fetchOneMapRoute } from './onemap-route.js';
 import { formatDistance, filterPlacesWithinRadius, getBoundsForRadius } from './geo-utils.js';
 import { buildPlaceRecord, parseRestaurantFields } from './parser.js';
 import {
@@ -17,6 +19,12 @@ const DEFAULT_ZOOM = 12;
 
 const translations = {
   ko: {
+    filterTravel: '이동 시간 · 환승 포함', travel60: '60분 이내', travel90: '90분 이내',
+    travelEstimateNote: '평일 오전 9시 출발 기준 추정치입니다. 약 500m 격자와 비공식 운행 모형을 사용하며 실시간 운행은 반영하지 않습니다. 경계 부근에서는 실제 도달 가능한 장소도 제외될 수 있습니다. 데이터 요청 시 출발지의 대략적인 격자 구간이 호스트에 전달됩니다.',
+    travelAreaSummary: '환승 포함 약 {minutes}분 이내 · 평일 오전 9시 추정 · 약 500m 격자',
+    travelPlaceMinutes: '약 {minutes}분', travelDataError: '이동시간 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.',
+    travelOriginError: '이 위치의 이동시간 데이터가 없습니다. 싱가포르 내 다른 출발지를 선택해 주세요.',
+    travelEmpty: '이동시간 안에 일치하는 장소가 없습니다', travelEmptyBody: '시간을 늘리거나 다른 출발지를 선택해 주세요.',
     skipToContent: '본문 바로가기', pageTitle: 'myPlaces — 싱가포르 맛집 지도',
     originArea: '기준 지역', maxTravelTime: '최대 이동시간', excludeClosed: '폐업·임시휴업 제외', entryTitle: '어떻게 시작할까요?', enterBrowse: '등록된 장소 보기', enterRegister: '내 장소 등록하기', backToEntry: '← 처음으로', switchBrowse: '등록된 장소 보기', switchRegister: '내 장소 등록하기', filterAll: '전체 · 키워드', filterRadius: '거리 반경', filterTransit: '환승 없는 직통', originGps: '내 현재 위치', originHub: '지역 · 지도 기준', hubTanjong: '탄종파가 · 차이나타운', hubOrchard: '오차드', hubBugis: '부기스', hubMarina: '마리나베이', hubPaya: '파야레바', hubAng: '앙모키오', hubJurong: '주롱 이스트', hubMap: '현재 지도 중심', applyBrowse: '필터 적용해서 지도 보기', showAll: '전체 장소 바로 보기', collapseResults: '지도 닫기', browseLoading: '위치와 데이터를 확인 중…', browseError: '위치를 확인할 수 없습니다. 지역 · 지도 기준으로 전환하거나 다시 시도해 주세요.', browseTransitError: '교통 데이터를 불러올 수 없습니다. 다시 시도해 주세요.',
     heroChip: '싱가포르 맛집 지도',
@@ -127,6 +135,12 @@ const translations = {
     languageToggleAriaLabel: '한/영 전환',
   },
   en: {
+    filterTravel: 'Travel time · transfers', travel60: 'Within 60 min', travel90: 'Within 90 min',
+    travelEstimateNote: 'Estimated for a 9 am weekday departure using an approximately 500 m grid and an unofficial service model; live service is not included. Reachable places near the cutoff may be omitted. The data host receives the approximate origin grid range.',
+    travelAreaSummary: 'About {minutes} min incl. transfers · weekday 9 am estimate · ~500 m grid',
+    travelPlaceMinutes: 'About {minutes} min', travelDataError: 'Could not load travel-time data. Please try again.',
+    travelOriginError: 'No travel-time data is available for this location. Choose another origin in Singapore.',
+    travelEmpty: 'No places match this travel time', travelEmptyBody: 'Increase the time limit or choose another origin.',
     skipToContent: 'Skip to main content', pageTitle: 'myPlaces — Singapore Food Map',
     originArea: 'Origin area', maxTravelTime: 'Maximum travel time', excludeClosed: 'Exclude closed places', entryTitle: 'How would you like to start?', enterBrowse: 'Browse saved places', enterRegister: 'Register a place', backToEntry: '← Back to start', switchBrowse: 'Browse saved places', switchRegister: 'Register a place', filterAll: 'All · Keyword', filterRadius: 'Distance radius', filterTransit: 'Direct transit', originGps: 'My location', originHub: 'Area / Map', hubTanjong: 'Tanjong Pagar', hubOrchard: 'Orchard', hubBugis: 'Bugis', hubMarina: 'Marina Bay', hubPaya: 'Paya Lebar', hubAng: 'Ang Mo Kio', hubJurong: 'Jurong East', hubMap: 'Map center', applyBrowse: 'Apply & update map', showAll: 'Show all places', collapseResults: 'Close map', browseLoading: 'Checking location and data…', browseError: 'Location unavailable. Switch to Area / Map or try again.', browseTransitError: 'Could not load transit data. Please try again.',
     heroChip: 'Singapore Food Map',
@@ -332,6 +346,7 @@ const excludeClosedToggle = document.getElementById('excludeClosedToggle');
 const nearbyRadiusSelect = document.getElementById('nearbyRadiusSelect');
 const transitModeSelect = document.getElementById('transitModeSelect');
 const transitTimeSelect = document.getElementById('transitTimeSelect');
+const travelTimeSelect = document.getElementById('travelTimeSelect');
 const browseFilterStatus = document.getElementById('browseFilterStatus');
 const applyBrowseFilterButton = document.getElementById('applyBrowseFilterButton');
 const originHubSelect = document.getElementById('originHubSelect');
@@ -351,10 +366,11 @@ let activeMarker = null;
 function updateBrowseSummary() {
   const ko = currentLanguage === 'ko';
   const criteria = [];
-  const active = transitState.active ? transitState : nearbyState.active ? nearbyState : null;
+  const active = travelTimeState.active ? travelTimeState : transitState.active ? transitState : nearbyState.active ? nearbyState : null;
   if (active) {
     const origin = active.originLabel;
-    if (transitState.active) criteria.push(`${ko ? '직통' : 'Direct'} (${[origin, active.transitLabel, active.timeLabel].join(' · ')})`);
+    if (travelTimeState.active) criteria.push(`${origin} · ${t('travelAreaSummary', { minutes: active.maxMinutes })}`);
+    else if (transitState.active) criteria.push(`${ko ? '직통' : 'Direct'} (${[origin, active.transitLabel, active.timeLabel].join(' · ')})`);
     else criteria.push(`${ko ? '반경' : 'Radius'} ${(active.radiusMeters / 1000).toFixed(1)}km (${origin})`);
   }
   if (placeSearchInput.value.trim()) criteria.push(`${ko ? '키워드' : 'Keyword'} "${placeSearchInput.value.trim()}"`);
@@ -370,6 +386,7 @@ function updateBrowseSummary() {
 function clearSelectedPlace() {
   selectedPlacePanel.hidden = true;
   selectedPlacePanel.innerHTML = '';
+  transitRouteLayer?.clearLayers();
   if (activeMarker) activeMarker.getElement()?.classList.remove('active-place-marker');
   activeMarker = null;
   setActiveCard(null);
@@ -382,7 +399,9 @@ function mobileScroll(element) {
 }
 let filterMode = 'all', originMode = 'gps', browseRequest = 0;
 const transitState = { active: false, mode: null, origin: null, transitMode: 'all', maxMinutes: 30 };
+const travelTimeState = { active: false, origin: null, grid: null, minutes: null, maxMinutes: 30 };
 let transitIndexPromise, transitIndex, transitRouteLayer;
+let travelAreaLayer, travelAreaRenderer;
 const nearbyState = { active: false, mode: null, origin: null, radiusMeters: 1000 };
 let nearbyCircleLayer = null;
 let nearbyOriginMarker = null;
@@ -626,16 +645,18 @@ function renderPlaces() {
     (!excludeClosedToggle.checked || !['폐업함', '임시 휴업'].includes(place.category)) && [place.name, place.category, place.address, place.reason].some((value) => String(value || '').toLocaleLowerCase().includes(query))
   );
   if (transitState.active && transitIndex) filteredPlaces = findDirectTransitPlaces(filteredPlaces, transitState.origin, transitIndex, { mode: transitState.transitMode, maxMinutes: transitState.maxMinutes });
+  if (travelTimeState.active) filteredPlaces = filterPlacesByTravelTime(filteredPlaces, travelTimeState.grid, travelTimeState.minutes, travelTimeState.maxMinutes);
   if (nearbyState.active && nearbyState.origin) filteredPlaces = filterPlacesWithinRadius(filteredPlaces, nearbyState.origin, nearbyState.radiusMeters);
   if (placeSortSelect.value === 'distance-asc' && nearbyState.active) filteredPlaces.sort((a, b) => a.distanceMeters - b.distanceMeters);
   if (placeSortSelect.value === 'duration-asc' && transitState.active) filteredPlaces.sort((a, b) => a.directRoute.estimatedMinutes - b.directRoute.estimatedMinutes);
+  if (placeSortSelect.value === 'duration-asc' && travelTimeState.active) filteredPlaces.sort((a, b) => a.travelMinutes - b.travelMinutes);
   const sortField = { 'rating-desc': 'rating', 'reviews-desc': 'reviewCount' }[placeSortSelect.value];
   if (sortField) filteredPlaces.sort((a, b) => (Number.isFinite(b[sortField]) ? b[sortField] : -1) - (Number.isFinite(a[sortField]) ? a[sortField] : -1));
 
   resultCount = filteredPlaces.length;
   updateBrowseSummary();
   clearSelectedPlace();
-  const count = query || nearbyState.active || transitState.active ? `${filteredPlaces.length} / ${allPlaces.length}` : filteredPlaces.length;
+  const count = query || nearbyState.active || transitState.active || travelTimeState.active ? `${filteredPlaces.length} / ${allPlaces.length}` : filteredPlaces.length;
   placeCount.textContent = t('placeCount', { count });
   if (nearbyState.active && nearbyState.origin) {
     setNearbyStatus(
@@ -645,6 +666,14 @@ function renderPlaces() {
     );
   }
   if (transitState.active) setTransitStatus('transitActive', { count: filteredPlaces.length }, 'success');
+  travelAreaLayer?.remove();
+  travelAreaLayer = null;
+  if (travelTimeState.active) {
+    travelAreaRenderer ||= L.canvas({ padding: 0.5 });
+    travelAreaLayer = L.featureGroup(reachableGridRuns(travelTimeState.grid, travelTimeState.minutes, travelTimeState.maxMinutes)
+      .map(bounds => L.rectangle(bounds, { renderer: travelAreaRenderer, stroke: false, color: '#c2410c', fillOpacity: 0.22, interactive: false }))).addTo(map);
+    L.circleMarker(travelTimeState.origin, { radius: 7, color: '#fff', weight: 2, fillColor: '#1d4ed8', fillOpacity: 1 }).addTo(travelAreaLayer);
+  }
   if (transitRouteLayer) transitRouteLayer.clearLayers();
   if (transitState.active) {
     if (!transitRouteLayer) transitRouteLayer = L.layerGroup().addTo(map);
@@ -664,7 +693,7 @@ function renderPlaces() {
     bounds.push([place.lat, place.lng]);
 
     function createPlaceCardContent(selected = false) {
-    const actionLinks = buildPlaceActionLinks(place, transitState.active ? { origin: transitState.origin, travelmode: 'transit' } : nearbyState.active ? { origin: nearbyState.origin } : {});
+    const actionLinks = buildPlaceActionLinks(place, travelTimeState.active ? { origin: travelTimeState.origin, travelmode: 'transit' } : transitState.active ? { origin: transitState.origin, travelmode: 'transit' } : nearbyState.active ? { origin: nearbyState.origin } : {});
     const ratingLabel = formatRatingLabel(place);
     const hasBadges = Boolean(ratingLabel || place.category || Number.isFinite(place.distanceMeters));
     return `
@@ -685,6 +714,8 @@ function renderPlaces() {
         </div>
       </div>
       ${place.directRoute ? `<div class="place-transit-badge">${escapeHtml(transitBadge(place.directRoute))}</div><p class="place-transit-route-hint">${escapeHtml(transitHint(place.directRoute))}</p>` : ''}
+      ${selected && place.directRoute ? `<p class="status-message">${currentLanguage === 'ko' ? '기본 선은 정류장을 직선으로 연결한 추정 경로입니다.' : 'The default lines connect stops directly and are approximate.'}</p>` : ''}
+      ${Number.isFinite(place.travelMinutes) ? `<div class="place-transit-badge">${escapeHtml(t('travelPlaceMinutes', { minutes: place.travelMinutes }))}</div>` : ''}
       <p class="place-card-note">${escapeHtml(formatPlaceReason(place.reason) || t('placeReasonMissing'))}</p>
       <div class="place-actions">
         <a
@@ -714,6 +745,7 @@ function renderPlaces() {
           <span>${escapeHtml(t('placeActionDirections'))}</span>
         </a>
       </div>
+      ${selected && window.MYPLACES_ROUTE_ENDPOINT && (travelTimeState.active || transitState.active || nearbyState.active) ? `<p class="status-message">${currentLanguage === 'ko' ? '경로를 요청하면 출발지와 목적지가 경로 제공자에게 전달됩니다.' : 'Requesting a route sends its origin and destination to the routing provider.'}</p><button type="button" class="primary-button show-actual-route">${currentLanguage === 'ko' ? '실제 이동경로 보기' : 'Show route on map'}</button><p class="status-message actual-route-status" role="status"></p>` : ''}
     `;
 
     }
@@ -741,6 +773,31 @@ function renderPlaces() {
       selectedPlacePanel.hidden = false;
       selectedPlacePanel.querySelector('#closeSelectedPlaceButton').addEventListener('click', () => { clearSelectedPlace(); transitRouteLayer?.clearLayers(); });
       selectedPlacePanel.querySelector('.place-edit-button').addEventListener('click', () => startEditingPlace(place));
+      selectedPlacePanel.querySelector('.show-actual-route')?.addEventListener('click', async event => {
+        const button = event.currentTarget;
+        const status = selectedPlacePanel.querySelector('.actual-route-status');
+        const origin = travelTimeState.origin || transitState.origin || nearbyState.origin;
+        button.disabled = true;
+        status.textContent = currentLanguage === 'ko' ? '경로를 불러오는 중…' : 'Loading route…';
+        try {
+          const route = await fetchOneMapRoute(window.MYPLACES_ROUTE_ENDPOINT, origin, { lat: Number(place.lat), lng: Number(place.lng) });
+          if (!selectedPlacePanel.contains(button)) return;
+          transitRouteLayer ||= L.layerGroup().addTo(map);
+          transitRouteLayer.clearLayers();
+          for (const leg of route.legs) {
+            L.polyline(leg.points, { color: leg.mode === 'WALK' ? '#44403c' : leg.mode === 'BUS' ? '#1d4ed8' : '#0f766e', weight: leg.mode === 'WALK' ? 3 : 5, dashArray: leg.mode === 'WALK' ? '6 8' : null }).addTo(transitRouteLayer);
+          }
+          const bounds = L.featureGroup(transitRouteLayer.getLayers()).getBounds();
+          if (bounds.isValid()) map.fitBounds(bounds, { paddingTopLeft: [72, 110], paddingBottomRight: [48, 48], animate: false });
+          const summary = Number.isFinite(route.duration) ? (currentLanguage === 'ko' ? `OneMap 경로 · 약 ${Math.ceil(route.duration / 60)}분` : `OneMap route · about ${Math.ceil(route.duration / 60)} min`) : 'OneMap route';
+          const modes = currentLanguage === 'ko' ? { WALK: '도보', BUS: '버스', SUBWAY: '지하철', RAIL: '철도' } : { WALK: 'Walk', BUS: 'Bus', SUBWAY: 'MRT', RAIL: 'Rail' };
+          status.textContent = `${summary} · ${route.legs.map(leg => [modes[leg.mode] || leg.mode, leg.route, leg.from && leg.to ? `(${leg.from} → ${leg.to})` : ''].filter(Boolean).join(' ')).join(' → ')}`;
+        } catch {
+          if (selectedPlacePanel.contains(button)) status.textContent = currentLanguage === 'ko' ? '경로를 불러오지 못했습니다. 구글맵 길찾기를 이용해 주세요.' : 'Route unavailable. Please use Google Maps directions.';
+        } finally {
+          if (selectedPlacePanel.contains(button)) button.disabled = false;
+        }
+      });
       if (place.directRoute && transitRouteLayer) {
         transitRouteLayer.clearLayers();
         const r = place.directRoute;
@@ -777,8 +834,8 @@ function renderPlaces() {
     const item = document.createElement('li');
     item.className = 'place-card empty-place-card';
     item.innerHTML = `
-      <h3>${escapeHtml(t(transitState.active ? 'transitEmpty' : nearbyState.active ? 'nearbyEmpty' : query ? 'noSearchResults' : 'emptyPlacesTitle'))}</h3>
-      <p>${escapeHtml(t(transitState.active ? 'transitEmptyBody' : nearbyState.active ? 'nearbyEmptyBody' : query ? 'noSearchResultsBody' : 'emptyPlacesBody'))}</p>
+      <h3>${escapeHtml(t(query ? 'noSearchResults' : travelTimeState.active ? 'travelEmpty' : transitState.active ? 'transitEmpty' : nearbyState.active ? 'nearbyEmpty' : 'emptyPlacesTitle'))}</h3>
+      <p>${escapeHtml(t(query ? 'noSearchResultsBody' : travelTimeState.active ? 'travelEmptyBody' : transitState.active ? 'transitEmptyBody' : nearbyState.active ? 'nearbyEmptyBody' : 'emptyPlacesBody'))}</p>
     `;
     placeList.appendChild(item);
   }
@@ -804,6 +861,8 @@ function renderPlaces() {
     }).addTo(map);
     const radiusBounds = getBoundsForRadius(nearbyState.origin, nearbyState.radiusMeters);
     map.fitBounds(radiusBounds || nearbyCircleLayer.getBounds(), { padding: [40, 40], animate: false });
+  } else if (travelAreaLayer?.getBounds().isValid()) {
+    map.fitBounds(travelAreaLayer.getBounds(), { padding: [40, 40], animate: false });
   } else if (bounds.length > 0) {
     map.fitBounds(bounds, { padding: [40, 40] });
   } else {
@@ -1385,7 +1444,10 @@ function setTransitStatus(key, params, variant) { setBrowseStatus(key, params, v
 function clearFilters() {
   Object.assign(nearbyState, { active: false, mode: null, origin: null });
   Object.assign(transitState, { active: false, mode: null, origin: null });
+  Object.assign(travelTimeState, { active: false, origin: null, grid: null, minutes: null });
   transitRouteLayer?.clearLayers();
+  travelAreaLayer?.remove();
+  travelAreaLayer = null;
 }
 function updateFilterControls() {
   document.querySelectorAll('[data-filter-mode]').forEach(button => {
@@ -1401,12 +1463,13 @@ function updateFilterControls() {
   document.getElementById('originControlGroup').hidden = filterMode === 'all';
   originHubSelect.hidden = originMode !== 'hub';
   document.getElementById('originHubLabel').hidden = originMode !== 'hub';
-  for (const [value, mode] of [['distance-asc', 'radius'], ['duration-asc', 'transit']]) {
+  for (const [value, modes] of [['distance-asc', ['radius']], ['duration-asc', ['transit', 'travel']]]) {
     const option = placeSortSelect.querySelector(`option[value="${value}"]`);
-    option.disabled = option.hidden = filterMode !== mode;
+    option.disabled = option.hidden = !modes.includes(filterMode);
   }
   if (filterMode === 'all' && ['distance-asc', 'duration-asc'].includes(placeSortSelect.value)) placeSortSelect.value = 'default';
   document.getElementById('radiusOptionsGroup').hidden = filterMode !== 'radius';
+  document.getElementById('travelOptionsGroup').hidden = filterMode !== 'travel';
   document.getElementById('transitOptionsGroup').hidden = filterMode !== 'transit';
 }
 function revealResults() {
@@ -1465,6 +1528,11 @@ applyBrowseFilterButton.addEventListener('click', async () => {
         transitIndex = await transitIndexPromise;
       } catch { throw new Error('transit'); }
     }
+    let travelData = null;
+    if (mode === 'travel') {
+      try { travelData = await loadTravelTimeGrid(origin); }
+      catch (error) { throw new Error(error.message === 'travel-origin' ? 'travel-origin' : 'travel-data'); }
+    }
     if (request !== browseRequest) return;
     clearFilters();
     const originLabel = originChoice === 'gps' ? (currentLanguage === 'ko' ? '현재 위치' : 'My location') : originHubSelect.selectedOptions[0].textContent;
@@ -1472,13 +1540,16 @@ applyBrowseFilterButton.addEventListener('click', async () => {
     if (mode === 'radius') {
       Object.assign(nearbyState, { active: true, mode: originChoice, origin, originLabel, radiusMeters: Number(nearbyRadiusSelect.value) });
       if (autoSort) placeSortSelect.value = 'distance-asc';
+    } else if (mode === 'travel') {
+      Object.assign(travelTimeState, { active: true, origin, originLabel, maxMinutes: Number(travelTimeSelect.value), ...travelData });
+      if (autoSort) placeSortSelect.value = 'duration-asc';
     } else {
       Object.assign(transitState, { active: true, mode: originChoice, origin, originLabel, transitLabel: transitModeSelect.selectedOptions[0].textContent, timeLabel: transitTimeSelect.selectedOptions[0].textContent, transitMode: transitModeSelect.value, maxMinutes: Number(transitTimeSelect.value) });
       if (autoSort) placeSortSelect.value = 'duration-asc';
     }
     revealResults();
   } catch (error) {
-    if (request === browseRequest) setBrowseStatus(error.message === 'transit' ? 'browseTransitError' : 'browseError', {}, 'error');
+    if (request === browseRequest) setBrowseStatus(error.message === 'travel-origin' ? 'travelOriginError' : error.message === 'travel-data' ? 'travelDataError' : error.message === 'transit' ? 'browseTransitError' : 'browseError', {}, 'error');
   } finally {
     if (request === browseRequest) {
       applyBrowseFilterButton.disabled = false;
