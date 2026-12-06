@@ -37,6 +37,7 @@ const DEFAULT_ZOOM = 12;
 
 const translations = {
   ko: {
+    transit40: '40분 이내', quickTravelTime: '이동시간', quickRadius: '검색 반경',
     entryDescription: '기억하고 싶은 맛집을 모으고, 지금 갈 수 있는 곳을 찾아보세요.',
     filterKicker: '장소 찾기', filterHeading: '어디로 가볼까요?', filterDescription: '거리나 이동시간으로 지금 가기 좋은 곳을 찾아보세요.',
     filterTravel: '이동 시간 · 환승 포함', travel60: '60분 이내', travel90: '90분 이내',
@@ -155,6 +156,7 @@ const translations = {
     languageToggleAriaLabel: '한/영 전환',
   },
   en: {
+    transit40: 'Within 40 min', quickTravelTime: 'Travel time', quickRadius: 'Search radius',
     entryDescription: 'Save the places you love and find somewhere to go next.',
     filterKicker: 'DISCOVER', filterHeading: 'Where to next?', filterDescription: 'Find a place by distance or travel time.',
     filterTravel: 'Travel time · transfers', travel60: 'Within 60 min', travel90: 'Within 90 min',
@@ -382,6 +384,9 @@ const mapPanel = document.getElementById('mapPanel');
 const selectedPlacePanel = document.getElementById('selectedPlacePanel');
 const browseSummaryBar = document.getElementById('browseSummaryBar');
 const browseSummaryText = document.getElementById('browseSummaryText');
+const quickFilterControl = document.getElementById('quickFilterControl');
+const quickFilterLabel = document.getElementById('quickFilterLabel');
+const quickFilterSelect = document.getElementById('quickFilterSelect');
 const browseFilterFormBody = document.getElementById('browseFilterFormBody');
 const toggleFilterBodyButton = document.getElementById('toggleFilterBodyButton');
 const toggleResultsListButton = document.getElementById('toggleResultsListButton');
@@ -402,6 +407,13 @@ function updateBrowseSummary() {
   if (placeSortSelect.value !== 'default') criteria.push(placeSortSelect.selectedOptions[0].textContent);
   criteria.push(`${resultCount} / ${allPlaces.length}${ko ? '개' : ''}`);
   browseSummaryText.textContent = criteria.join(' · ');
+  const source = travelTimeState.active ? travelTimeSelect : transitState.active ? transitTimeSelect : nearbyState.active ? nearbyRadiusSelect : null;
+  quickFilterControl.hidden = !source;
+  if (source) {
+    quickFilterLabel.textContent = t(nearbyState.active ? 'quickRadius' : 'quickTravelTime');
+    quickFilterSelect.replaceChildren(...Array.from(source.options, option => option.cloneNode(true)));
+    quickFilterSelect.value = source.value;
+  }
   setButtonText(toggleFilterBodyButton, ko ? '조건 변경' : 'Edit filters');
   toggleFilterBodyButton.setAttribute('aria-expanded', String(!browseFilterFormBody.hidden));
   setButtonText(toggleResultsListButton, resultsSection.hidden ? (ko ? `목록 보기 (${resultCount}개)` : `Show list (${resultCount})`) : (ko ? '목록 숨기기' : 'Hide list'));
@@ -1504,12 +1516,14 @@ function updateFilterControls() {
   document.getElementById('transitOptionsGroup').hidden = filterMode !== 'transit';
 }
 function revealResults() {
-  resultsSection.hidden = true;
+  const refining = !browseSummaryBar.hidden;
+  const listWasVisible = refining && !resultsSection.hidden;
+  resultsSection.hidden = !listWasVisible;
   browseSummaryBar.hidden = false;
   browseFilterFormBody.hidden = true;
   setMapVisible(true);
   renderPlaces();
-  mobileScroll(mapPanel);
+  if (!refining) mobileScroll(mapPanel);
 }
 document.getElementById('enterBrowseButton').addEventListener('click', () => showView('browse'));
 document.getElementById('enterRegisterButton').addEventListener('click', () => showView('register'));
@@ -1521,6 +1535,21 @@ document.querySelectorAll('[data-origin-mode]').forEach(button => button.addEven
 document.getElementById('collapseResultsButton').addEventListener('click', () => { browseRequest++; applyBrowseFilterButton.disabled = false; setButtonKey(applyBrowseFilterButton, 'applyBrowse'); setButtonText(applyBrowseFilterButton, t('applyBrowse')); resultsSection.hidden = true; browseSummaryBar.hidden = true; browseFilterFormBody.hidden = false; clearSelectedPlace(); transitRouteLayer?.clearLayers(); setMapVisible(false); });
 toggleFilterBodyButton.addEventListener('click', () => { browseFilterFormBody.hidden = !browseFilterFormBody.hidden; updateBrowseSummary(); });
 toggleResultsListButton.addEventListener('click', () => { resultsSection.hidden = !resultsSection.hidden; updateBrowseSummary(); });
+quickFilterSelect.addEventListener('change', () => {
+  const value = Number(quickFilterSelect.value);
+  if (travelTimeState.active) {
+    travelTimeSelect.value = quickFilterSelect.value;
+    travelTimeState.maxMinutes = value;
+  } else if (transitState.active) {
+    transitTimeSelect.value = quickFilterSelect.value;
+    transitState.maxMinutes = value;
+    transitState.timeLabel = transitTimeSelect.selectedOptions[0].textContent;
+  } else if (nearbyState.active) {
+    nearbyRadiusSelect.value = quickFilterSelect.value;
+    nearbyState.radiusMeters = value;
+  } else return;
+  renderPlaces();
+});
 document.getElementById('showAllPlacesButton').addEventListener('click', () => {
   browseRequest++;
   applyBrowseFilterButton.disabled = false;

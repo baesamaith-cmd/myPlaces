@@ -211,8 +211,9 @@ test('entry and unified browse controls start with results and map hidden', () =
   assert.match(appJs, /place-distance-badge/);
 });
 
-test('revealing results keeps the list hidden', () => {
-  assert.match(appJs, /function revealResults\(\)\s*\{\s*resultsSection\.hidden = true/);
+test('results and quick filters start hidden until the user applies a filter', () => {
+  assert.match(html, /id="resultsSection"[^>]*hidden/);
+  assert.match(html, /id="quickFilterControl"[^>]*hidden/);
   assert.match(html, /id="selectedPlacePanel"[^>]*hidden/);
 });
 
