@@ -99,6 +99,10 @@
                   data-i18n-placeholder="parsedAddressPlaceholder"
                 />
               </label>
+              <label>
+                <span data-i18n-key="parsedRatingLabel">평점 (선택)</span>
+                <input id="parsedRating" type="number" min="0" max="5" step="0.1" placeholder="예: 4.2" data-i18n-placeholder="parsedRatingPlaceholder" />
+              </label>
               <label class="full-width">
                 <span data-i18n-key="parsedReasonLabel">저장하는 이유</span>
                 <textarea
@@ -168,6 +172,14 @@
               <h2 data-i18n-key="savedPlacesTitle">저장된 장소</h2>
             </div>
             <span id="placeCount">0개</span>
+          </div>
+          <div class="list-toolbar">
+            <input id="placeSearchInput" type="search" placeholder="장소 검색" data-i18n-placeholder="searchPlaces" data-i18n-aria-label="searchPlaces" aria-label="장소 검색" />
+            <select id="placeSortSelect" data-i18n-aria-label="sortPlaces" aria-label="정렬">
+              <option value="default" data-i18n-key="sortDefault">기본순</option>
+              <option value="rating-desc" data-i18n-key="sortRating">평점 높은순</option>
+              <option value="reviews-desc" data-i18n-key="sortReviews">리뷰 많은순</option>
+            </select>
           </div>
           <ul id="placeList" class="place-list"></ul>
         </section>

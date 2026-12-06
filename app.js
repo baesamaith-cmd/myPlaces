@@ -39,6 +39,15 @@ const translations = {
     parsedNamePlaceholder: '예: JJ Sarawak Noodle',
     parsedAddressLabel: '주소',
     parsedAddressPlaceholder: '예: 3 Yung Sheng Rd, 03-127, Singapore 618499',
+    parsedRatingLabel: '평점 (선택)',
+    parsedRatingPlaceholder: '예: 4.2',
+    searchPlaces: '장소 검색',
+    sortPlaces: '정렬',
+    sortDefault: '기본순',
+    sortRating: '평점 높은순',
+    sortReviews: '리뷰 많은순',
+    noSearchResults: '검색 결과가 없습니다',
+    noSearchResultsBody: '다른 검색어로 다시 찾아보거나 검색어를 지워보세요.',
     parsedReasonLabel: '저장하는 이유',
     parsedReasonPlaceholder: '예: 면이 쫄깃하고 가격이 좋아서 다시 가고 싶음',
     candidateSectionTitle: '위치 후보',
@@ -131,6 +140,15 @@ const translations = {
     parsedNamePlaceholder: 'e.g. JJ Sarawak Noodle',
     parsedAddressLabel: 'Address',
     parsedAddressPlaceholder: 'e.g. 3 Yung Sheng Rd, 03-127, Singapore 618499',
+    parsedRatingLabel: 'Rating (optional)',
+    parsedRatingPlaceholder: 'e.g. 4.2',
+    searchPlaces: 'Search places',
+    sortPlaces: 'Sort places',
+    sortDefault: 'Default',
+    sortRating: 'Highest rated',
+    sortReviews: 'Most reviews',
+    noSearchResults: 'No matching places',
+    noSearchResultsBody: 'Try another keyword or clear the search filter.',
     parsedReasonLabel: 'Why save it',
     parsedReasonPlaceholder: 'e.g. chewy noodles and good value, want to come back',
     candidateSectionTitle: 'Address candidates',
@@ -287,6 +305,8 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 
 const placeList = document.getElementById('placeList');
 const placeCount = document.getElementById('placeCount');
+const placeSearchInput = document.getElementById('placeSearchInput');
+const placeSortSelect = document.getElementById('placeSortSelect');
 const uploadPanel = document.getElementById('uploadPanel');
 const imageUpload = document.getElementById('imageUpload');
 const runOcrButton = document.getElementById('runOcrButton');
@@ -308,6 +328,7 @@ const fieldRefs = {
   name: document.getElementById('parsedName'),
   address: document.getElementById('parsedAddress'),
   reason: document.getElementById('parsedReason'),
+  rating: document.getElementById('parsedRating'),
 };
 
 const markers = [];
@@ -332,8 +353,18 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+function formatRatingLabel(place) {
+  const rating = place?.rating == null || place?.rating === '' ? NaN : Number(place.rating);
+  if (!Number.isFinite(rating)) return '';
+  const reviewCount = place?.reviewCount == null || place?.reviewCount === '' ? NaN : Number(place.reviewCount);
+  return `★ ${rating.toFixed(1)}${Number.isFinite(reviewCount) && reviewCount > 0 ? ` (${reviewCount.toLocaleString()})` : ''}`;
+}
+
 function buildDescription(place) {
   const fragments = [];
+  const ratingLabel = formatRatingLabel(place);
+  if (ratingLabel) fragments.push(ratingLabel);
+  if (place.category) fragments.push(place.category);
   if (place.reason) fragments.push(place.reason);
   if (place.address) fragments.push(t('buildDescriptionAddressPrefix', { address: place.address }));
   return fragments.filter(Boolean).join(' · ');
@@ -499,9 +530,15 @@ function isPlaceCardActionTarget(target) {
 }
 
 function renderPlaces() {
-  const filteredPlaces = allPlaces;
+  const query = placeSearchInput.value.trim().toLocaleLowerCase();
+  const filteredPlaces = allPlaces.filter((place) =>
+    [place.name, place.category, place.address, place.reason].some((value) => String(value || '').toLocaleLowerCase().includes(query))
+  );
+  const sortField = { 'rating-desc': 'rating', 'reviews-desc': 'reviewCount' }[placeSortSelect.value];
+  if (sortField) filteredPlaces.sort((a, b) => (Number.isFinite(b[sortField]) ? b[sortField] : -1) - (Number.isFinite(a[sortField]) ? a[sortField] : -1));
 
-  placeCount.textContent = t('placeCount', { count: filteredPlaces.length });
+  const count = query ? `${filteredPlaces.length} / ${allPlaces.length}` : filteredPlaces.length;
+  placeCount.textContent = t('placeCount', { count });
   placeList.innerHTML = '';
   clearMarkers();
   setActiveCard(null);
@@ -520,6 +557,8 @@ function renderPlaces() {
     markers.push(marker);
     bounds.push([place.lat, place.lng]);
 
+    const ratingLabel = formatRatingLabel(place);
+    const hasBadges = Boolean(ratingLabel || place.category);
     const item = document.createElement('li');
     item.className = 'place-card';
     item.innerHTML = `
@@ -527,13 +566,17 @@ function renderPlaces() {
       <div class="place-card-head">
         <div>
           <h3>${escapeHtml(place.name)}</h3>
-          <p class="place-card-address">${escapeHtml(place.address || t('placeAddressMissing'))}</p>
+          ${place.address || !hasBadges ? `<p class="place-card-address">${escapeHtml(place.address || t('placeAddressMissing'))}</p>` : ''}
+          ${hasBadges ? `<div class="place-meta-badges">
+            ${ratingLabel ? `<span class="place-rating-badge">${escapeHtml(ratingLabel)}</span>` : ''}
+            ${place.category ? `<span class="place-category-badge${['폐업함', '임시 휴업'].includes(place.category) ? ' is-closed' : ''}">${escapeHtml(place.category)}</span>` : ''}
+          </div>` : ''}
         </div>
         <div class="place-card-head-actions">
           <button type="button" class="place-edit-button primary-button">${escapeHtml(t('placeActionEdit'))}</button>
         </div>
       </div>
-      <p>${escapeHtml(place.reason || t('placeReasonMissing'))}</p>
+      <p class="place-card-note">${escapeHtml(place.reason || t('placeReasonMissing'))}</p>
       <div class="place-actions">
         <a
           class="place-action-link primary-button"
@@ -585,7 +628,10 @@ function renderPlaces() {
       marker.openPopup();
     });
 
-    marker.on('click', () => setActiveCard(item));
+    marker.on('click', () => {
+      setActiveCard(item);
+      item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
     placeList.appendChild(item);
   });
 
@@ -593,8 +639,8 @@ function renderPlaces() {
     const item = document.createElement('li');
     item.className = 'place-card empty-place-card';
     item.innerHTML = `
-      <h3>${escapeHtml(t('emptyPlacesTitle'))}</h3>
-      <p>${escapeHtml(t('emptyPlacesBody'))}</p>
+      <h3>${escapeHtml(t(query ? 'noSearchResults' : 'emptyPlacesTitle'))}</h3>
+      <p>${escapeHtml(t(query ? 'noSearchResultsBody' : 'emptyPlacesBody'))}</p>
     `;
     placeList.appendChild(item);
   }
@@ -715,7 +761,7 @@ async function restoreCloudSession() {
 }
 
 function updateAllPlaces() {
-  allPlaces = [...userPlaces, ...seedPlaces];
+  allPlaces = [...new Map([...userPlaces, ...seedPlaces].map((place) => [place.id, place]).reverse()).values()].reverse();
   renderPlaces();
 }
 
@@ -723,6 +769,7 @@ function populateForm(parsed) {
   fieldRefs.name.value = parsed.name || '';
   fieldRefs.address.value = parsed.address || '';
   fieldRefs.reason.value = latestSourceText || parsed.reason || '';
+  fieldRefs.rating.value = parsed.rating ?? '';
 }
 
 function readFormDraft() {
@@ -731,6 +778,7 @@ function readFormDraft() {
     name: fieldRefs.name.value.trim(),
     address: fieldRefs.address.value.trim(),
     reason: fieldRefs.reason.value.trim(),
+    rating: fieldRefs.rating.value,
     sourceText: latestSourceText || latestParsedData?.sourceText || '',
     sourceType: latestParsedData?.sourceType || 'image',
   };
@@ -1095,7 +1143,17 @@ async function handleSyncNow() {
 
 async function init() {
   try {
-    seedPlaces = [];
+    try {
+      const response = await fetch('./data/restaurants.json');
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const places = await response.json();
+      seedPlaces = places.map((place) => normalizePlaceTimestamps(place)).filter((place) =>
+        !isBlockedPlaceId(place.id) && Number.isFinite(place.lat) && Math.abs(place.lat) <= 90 && Number.isFinite(place.lng) && Math.abs(place.lng) <= 180
+      );
+    } catch (error) {
+      console.error(error);
+      seedPlaces = [];
+    }
     userPlaces = loadSavedPlaces();
     setStepVisibility({ showOcr: false, showReview: false, showSave: false });
     updateFormMode();
@@ -1133,6 +1191,8 @@ cancelEditButton.addEventListener('click', () => {
   setStatus(t('editModeClosed'));
 });
 
+placeSearchInput.addEventListener('input', renderPlaces);
+placeSortSelect.addEventListener('change', renderPlaces);
 runOcrButton.addEventListener('click', handleRunOcr);
 previewButton.addEventListener('click', handlePreview);
 saveParsedPlaceButton.addEventListener('click', handleSave);

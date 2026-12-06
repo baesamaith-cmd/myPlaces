@@ -15,6 +15,9 @@ function buildQueryValue(place) {
 }
 
 export function buildGoogleMapsPlaceUrl(place) {
+  try {
+    if (typeof place?.googleMapsUrl === 'string' && /^https:\/\//i.test(place.googleMapsUrl) && new URL(place.googleMapsUrl).protocol === 'https:') return place.googleMapsUrl;
+  } catch {}
   const query = encodeURIComponent(buildQueryValue(place));
   return `https://www.google.com/maps/search/?api=1&query=${query}`;
 }

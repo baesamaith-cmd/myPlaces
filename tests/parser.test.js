@@ -105,3 +105,16 @@ test('buildPlaceRecord preserves existing sync metadata for saved-place edits', 
   assert.equal(record.createdAt, 1700000000000);
   assert.equal(record.updatedAt, 1700000009999);
 });
+
+test('buildPlaceRecord preserves and validates optional place metadata', () => {
+  const place = buildPlaceRecord({ name: 'Test', rating: '4.2', reviewCount: 2546, category: 'Cafe', googleMapsUrl: 'https://maps.google.com/test', rank: 1 });
+  assert.equal(place.rating, 4.2);
+  assert.equal(place.reviewCount, 2546);
+  assert.equal(place.category, 'Cafe');
+  assert.equal(place.googleMapsUrl, 'https://maps.google.com/test');
+  assert.equal(place.rank, 1);
+  for (const rating of ['', null, undefined, -1, 5.1, 'no']) assert.equal(buildPlaceRecord({ rating }).rating, null);
+  for (const reviewCount of ['', null, -1, 1.5]) assert.equal(buildPlaceRecord({ reviewCount }).reviewCount, null);
+  assert.equal(buildPlaceRecord({ rating: 0, reviewCount: 0 }).rating, 0);
+  assert.equal(buildPlaceRecord({ rating: 0, reviewCount: 0 }).reviewCount, 0);
+});

@@ -42,3 +42,8 @@ test('buildPlaceActionLinks falls back to address when coordinates are unavailab
       'https://www.google.com/maps/dir/?api=1&destination=3%20Yung%20Sheng%20Rd%2C%20Singapore%20618499',
   });
 });
+
+test('buildGoogleMapsPlaceUrl prefers a valid HTTPS saved URL', () => {
+  assert.equal(buildGoogleMapsPlaceUrl({ googleMapsUrl: 'https://maps.google.com/place/123', lat: 1, lng: 2 }), 'https://maps.google.com/place/123');
+  assert.equal(buildGoogleMapsPlaceUrl({ googleMapsUrl: 'http://example.com', lat: 1, lng: 2 }), 'https://www.google.com/maps/search/?api=1&query=1%2C2');
+});

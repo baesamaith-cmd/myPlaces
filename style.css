@@ -797,11 +797,16 @@ summary:focus-visible {
   font-size: 13px !important;
 }
 
+.place-card-head-actions {
+  flex-shrink: 0;
+}
+
 .place-edit-button {
   position: relative;
   z-index: 2;
+  white-space: nowrap;
   border-radius: 999px;
-  min-height: 34px;
+  min-height: 36px;
   padding: 0 12px;
   font-size: 12px;
   font-weight: 600;
@@ -1013,3 +1018,22 @@ summary:focus-visible {
     min-height: 360px;
   }
 }
+
+.list-toolbar { display: flex; gap: 8px; margin: 16px 0; }
+.list-toolbar input, .list-toolbar select {
+  min-width: 0; min-height: 44px; height: 44px; padding: 10px 12px;
+  border: 1px solid var(--line-soft); border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04); color: var(--text); font: inherit; font-size: 14px; line-height: 1.2;
+}
+.list-toolbar input { flex: 1; }
+.list-toolbar select { max-width: 48%; flex-shrink: 0; }
+.list-toolbar select option { background: #151722; color: #f4f5f8; }
+#parsedRating { min-height: 44px; }
+.place-meta-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.place-rating-badge, .place-category-badge {
+  padding: 4px 8px; border-radius: 12px; font-size: 12px;
+  background: rgba(255, 255, 255, 0.08); color: var(--text-secondary);
+}
+.place-rating-badge { color: #f7d77a; font-weight: 600; }
+.place-category-badge.is-closed { color: #ffadaf; background: rgba(190, 60, 70, 0.2); }
+.place-card .place-card-note { margin-top: 12px; white-space: pre-line; }

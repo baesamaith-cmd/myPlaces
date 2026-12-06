@@ -212,7 +212,15 @@ export function buildPlaceRecord(parsed) {
   const createdAt = Number.isFinite(Number(parsed.createdAt)) ? Number(parsed.createdAt) : timestamp;
   const updatedAt = Number.isFinite(Number(parsed.updatedAt)) ? Number(parsed.updatedAt) : createdAt;
 
+  const rating = parsed.rating == null || String(parsed.rating).trim() === '' ? null : Number(parsed.rating);
+  const reviewCount = parsed.reviewCount == null || String(parsed.reviewCount).trim() === '' ? null : Number(parsed.reviewCount);
+
   return {
+    rating: Number.isFinite(rating) && rating >= 0 && rating <= 5 ? rating : null,
+    reviewCount: Number.isInteger(reviewCount) && reviewCount >= 0 ? reviewCount : null,
+    category: parsed.category || '',
+    googleMapsUrl: parsed.googleMapsUrl || '',
+    ...(parsed.rank != null ? { rank: parsed.rank } : {}),
     id: parsed.id || `${slugify(parsed.name || 'place')}-${timestamp}`,
     name: parsed.name || '이름 미확인 장소',
     address: parsed.address || '',

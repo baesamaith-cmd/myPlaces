@@ -185,3 +185,13 @@ test('saved place cards keep edit and map actions but no delete action', () => {
 test('saved place cards protect edit and map actions from parent card click handling', () => {
   assert.match(appJs, /closest\('\.place-edit-button, \.place-action-link'\)/, 'card click handler should ignore action targets');
 });
+
+test('place list provides localized search, sorting, and rating controls', () => {
+  assert.match(html, /id="placeSearchInput"[^>]*type="search"/);
+  assert.match(html, /id="placeSortSelect"/);
+  assert.match(html, /value="rating-desc"/);
+  assert.match(html, /value="reviews-desc"/);
+  assert.match(html, /id="parsedRating"[^>]*type="number"[^>]*min="0"[^>]*max="5"[^>]*step="0\.1"/);
+  assert.match(appJs, /place-rating-badge/);
+  assert.match(appJs, /place-category-badge/);
+});
