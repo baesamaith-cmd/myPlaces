@@ -205,3 +205,9 @@ test('nearby controls and distance utilities are wired into the place list', () 
   assert.match(appJs, /filterPlacesWithinRadius\(/);
   assert.match(appJs, /place-distance-badge/);
 });
+
+test('direct transit controls are present', () => {
+  for (const id of ['transitLocateButton', 'transitCenterButton', 'transitModeSelect', 'transitTimeSelect', 'transitClearButton', 'transitStatus']) {
+    assert.match(html, new RegExp(`id=["']${id}["']`));
+  }
+});

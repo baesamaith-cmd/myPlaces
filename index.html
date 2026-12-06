@@ -179,6 +179,7 @@
               <option value="default" data-i18n-key="sortDefault">기본순</option>
               <option value="rating-desc" data-i18n-key="sortRating">평점 높은순</option>
               <option value="reviews-desc" data-i18n-key="sortReviews">리뷰 많은순</option>
+              <option value="duration-asc" data-i18n-key="sortDuration">이동시간 짧은순</option>
               <option value="distance-asc" data-i18n-key="sortDistance">거리 가까운순</option>
             </select>
           </div>
@@ -192,6 +193,17 @@
               <button id="nearbyClearButton" type="button" class="secondary-button nearby-clear-button" data-i18n-key="nearbyClear" hidden>해제</button>
             </div>
             <p id="nearbyStatus" class="status-message nearby-status" aria-live="polite" hidden></p>
+          </div>
+          <div class="transit-panel">
+            <p class="section-kicker" data-i18n-key="transitTitle">환승 0회 직통 (싱가포르 버스·MRT)</p>
+            <div class="transit-controls">
+              <button id="transitLocateButton" type="button" class="primary-button nearby-action-button" data-i18n-key="transitLocate">🚌 내 위치 직통</button>
+              <button id="transitCenterButton" type="button" class="secondary-button nearby-action-button" data-i18n-key="transitCenter">🎯 지도 중심 직통</button>
+              <select id="transitModeSelect" aria-label="교통 수단" data-i18n-aria-label="transitMode"><option value="all" data-i18n-key="transitAll">전체</option><option value="bus" data-i18n-key="transitBus">버스</option><option value="rail" data-i18n-key="transitRail">MRT·LRT</option></select>
+              <select id="transitTimeSelect" aria-label="이동 시간" data-i18n-aria-label="transitTime"><option value="15" data-i18n-key="transit15">15분 이내</option><option value="20" data-i18n-key="transit20">20분 이내</option><option value="30" data-i18n-key="transit30" selected>30분 이내</option><option value="45" data-i18n-key="transit45">45분 이내</option><option value="0" data-i18n-key="transitUnlimited">전체 직통</option></select>
+              <button id="transitClearButton" type="button" class="secondary-button nearby-clear-button" data-i18n-key="nearbyClear" hidden>해제</button>
+            </div>
+            <p id="transitStatus" class="status-message nearby-status" aria-live="polite" hidden></p>
           </div>
           <ul id="placeList" class="place-list"></ul>
         </section>
