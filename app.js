@@ -1,5 +1,5 @@
 import { buildTransitIndex, findDirectTransitPlaces } from './transit-utils.js';
-import { mountAstryxEntry } from './assets/astryx-entry.js';
+import { mountAstryxEntry, mountAstryxButtons, unmountAstryxButtons, mountAstryxCard, unmountAstryxCards, mountAstryxFields, mountAstryxCheckbox, updateAstryxCheckboxLabel } from './assets/astryx-entry.js?v=2';
 import { filterPlacesByTravelTime, loadTravelTimeGrid, reachableGridRuns } from './travel-time-grid.js';
 import { fetchOneMapRoute } from './onemap-route.js';
 import { formatDistance, filterPlacesWithinRadius, getBoundsForRadius } from './geo-utils.js';
@@ -14,6 +14,21 @@ import { buildPlaceActionLinks } from './map-links.js';
 import { buildCandidateFromPlace, findDuplicatePlace, formatPlaceReason, upsertUserPlace } from './user-place-utils.js';
 
 mountAstryxEntry();
+mountAstryxButtons(document);
+mountAstryxFields();
+mountAstryxCheckbox();
+
+function setButtonText(button, text) {
+  const label = button.querySelector('.astryx-text');
+  if (label) label.textContent = text;
+  else button.textContent = text;
+  button.setAttribute('aria-label', text);
+}
+
+function setButtonKey(button, key) {
+  button.dataset.i18nKey = key;
+  if (button.dataset.i18nAriaLabel) button.dataset.i18nAriaLabel = key;
+}
 
 const STORAGE_KEY = 'myPlaces.userPlaces.v1';
 const LANGUAGE_STORAGE_KEY = 'myPlaces.uiLanguage.v1';
@@ -287,15 +302,17 @@ function updateLanguageToggleButton() {
   if (!languageToggleButton) return;
 
   const nextLanguageLabel = currentLanguage === 'ko' ? t('languageToggleToEnglish') : t('languageToggleToKorean');
-  languageToggleButton.textContent = nextLanguageLabel;
+  setButtonText(languageToggleButton, nextLanguageLabel);
   languageToggleButton.dataset.language = currentLanguage === 'ko' ? 'en' : 'ko';
   languageToggleButton.setAttribute('aria-label', t('languageToggleAriaLabel'));
 }
 
 function applyTranslations() {
   document.title = t('pageTitle');
+  updateAstryxCheckboxLabel(t('excludeClosed'));
   document.querySelectorAll('[data-i18n-key]').forEach((node) => {
-    node.textContent = t(node.dataset.i18nKey);
+    if (node.matches('button.astryx-button')) setButtonText(node, t(node.dataset.i18nKey));
+    else node.textContent = t(node.dataset.i18nKey);
   });
 
   document.querySelectorAll('[data-i18n-placeholder]').forEach((node) => {
@@ -385,13 +402,15 @@ function updateBrowseSummary() {
   if (placeSortSelect.value !== 'default') criteria.push(placeSortSelect.selectedOptions[0].textContent);
   criteria.push(`${resultCount} / ${allPlaces.length}${ko ? '개' : ''}`);
   browseSummaryText.textContent = criteria.join(' · ');
-  toggleFilterBodyButton.textContent = ko ? '조건 변경' : 'Edit filters';
+  setButtonText(toggleFilterBodyButton, ko ? '조건 변경' : 'Edit filters');
   toggleFilterBodyButton.setAttribute('aria-expanded', String(!browseFilterFormBody.hidden));
-  toggleResultsListButton.textContent = resultsSection.hidden ? (ko ? `목록 보기 (${resultCount}개)` : `Show list (${resultCount})`) : (ko ? '목록 숨기기' : 'Hide list');
+  setButtonText(toggleResultsListButton, resultsSection.hidden ? (ko ? `목록 보기 (${resultCount}개)` : `Show list (${resultCount})`) : (ko ? '목록 숨기기' : 'Hide list'));
   toggleResultsListButton.setAttribute('aria-expanded', String(!resultsSection.hidden));
 }
 function clearSelectedPlace() {
   selectedPlacePanel.hidden = true;
+  unmountAstryxButtons(selectedPlacePanel);
+  unmountAstryxCards(selectedPlacePanel);
   selectedPlacePanel.innerHTML = '';
   transitRouteLayer?.clearLayers();
   if (activeMarker) activeMarker.getElement()?.classList.remove('active-place-marker');
@@ -595,7 +614,7 @@ function updateSyncControls() {
 
 function updateFormMode() {
   const isEditing = Boolean(editingPlaceId);
-  saveParsedPlaceButton.textContent = isEditing ? t('step4ActionEdit') : t('step4Action');
+  setButtonText(saveParsedPlaceButton, isEditing ? t('step4ActionEdit') : t('step4Action'));
   cancelEditButton.hidden = !isEditing;
   editModeHint.textContent = isEditing ? t('editModeHintEditing') : t('editModeHintNew');
 }
@@ -686,6 +705,8 @@ function renderPlaces() {
     if (!transitRouteLayer) transitRouteLayer = L.layerGroup().addTo(map);
     L.circleMarker(transitState.origin, { radius: 7, color: '#fff', fillColor: '#1d4ed8', fillOpacity: 1 }).addTo(transitRouteLayer);
   }
+  unmountAstryxButtons(placeList);
+  unmountAstryxCards(placeList);
   placeList.innerHTML = '';
   clearMarkers();
   setActiveCard(null);
@@ -758,7 +779,8 @@ function renderPlaces() {
     }
     const item = document.createElement('li');
     item.className = 'place-card';
-    item.innerHTML = createPlaceCardContent();
+    mountAstryxCard(item, createPlaceCardContent());
+    mountAstryxButtons(item);
     const editButton = item.querySelector('.place-edit-button');
     editButton?.addEventListener('click', (event) => {
       event.stopPropagation();
@@ -776,7 +798,9 @@ function renderPlaces() {
       setActiveCard(item);
       activeMarker = marker;
       marker.getElement()?.classList.add('active-place-marker');
-      selectedPlacePanel.innerHTML = `<div class="place-card">${createPlaceCardContent(true)}</div>`;
+      selectedPlacePanel.innerHTML = '<div class="place-card"></div>';
+      mountAstryxCard(selectedPlacePanel.querySelector('.place-card'), createPlaceCardContent(true));
+      mountAstryxButtons(selectedPlacePanel);
       selectedPlacePanel.hidden = false;
       selectedPlacePanel.querySelector('#closeSelectedPlaceButton').addEventListener('click', () => { clearSelectedPlace(); transitRouteLayer?.clearLayers(); });
       selectedPlacePanel.querySelector('.place-edit-button').addEventListener('click', () => startEditingPlace(place));
@@ -1428,8 +1452,8 @@ function setMapVisible(visible) {
 function showView(view, keepMap = false) {
   browseRequest++;
   applyBrowseFilterButton.disabled = false;
-  applyBrowseFilterButton.dataset.i18nKey = 'applyBrowse';
-  applyBrowseFilterButton.textContent = t('applyBrowse');
+  setButtonKey(applyBrowseFilterButton, 'applyBrowse');
+  setButtonText(applyBrowseFilterButton, t('applyBrowse'));
   entryGateSection.hidden = view !== 'entry';
   browseSection.hidden = view !== 'browse';
   registerSection.hidden = view !== 'register';
@@ -1494,14 +1518,14 @@ document.getElementById('switchToRegisterButton').addEventListener('click', () =
 document.querySelectorAll('.back-to-entry').forEach(button => button.addEventListener('click', () => showView('entry')));
 document.querySelectorAll('[data-filter-mode]').forEach(button => button.addEventListener('click', () => { filterMode = button.dataset.filterMode; updateFilterControls(); }));
 document.querySelectorAll('[data-origin-mode]').forEach(button => button.addEventListener('click', () => { originMode = button.dataset.originMode; updateFilterControls(); }));
-document.getElementById('collapseResultsButton').addEventListener('click', () => { browseRequest++; applyBrowseFilterButton.disabled = false; applyBrowseFilterButton.dataset.i18nKey = 'applyBrowse'; applyBrowseFilterButton.textContent = t('applyBrowse'); resultsSection.hidden = true; browseSummaryBar.hidden = true; browseFilterFormBody.hidden = false; clearSelectedPlace(); transitRouteLayer?.clearLayers(); setMapVisible(false); });
+document.getElementById('collapseResultsButton').addEventListener('click', () => { browseRequest++; applyBrowseFilterButton.disabled = false; setButtonKey(applyBrowseFilterButton, 'applyBrowse'); setButtonText(applyBrowseFilterButton, t('applyBrowse')); resultsSection.hidden = true; browseSummaryBar.hidden = true; browseFilterFormBody.hidden = false; clearSelectedPlace(); transitRouteLayer?.clearLayers(); setMapVisible(false); });
 toggleFilterBodyButton.addEventListener('click', () => { browseFilterFormBody.hidden = !browseFilterFormBody.hidden; updateBrowseSummary(); });
 toggleResultsListButton.addEventListener('click', () => { resultsSection.hidden = !resultsSection.hidden; updateBrowseSummary(); });
 document.getElementById('showAllPlacesButton').addEventListener('click', () => {
   browseRequest++;
   applyBrowseFilterButton.disabled = false;
-  applyBrowseFilterButton.dataset.i18nKey = 'applyBrowse';
-  applyBrowseFilterButton.textContent = t('applyBrowse');
+  setButtonKey(applyBrowseFilterButton, 'applyBrowse');
+  setButtonText(applyBrowseFilterButton, t('applyBrowse'));
   filterMode = 'all'; updateFilterControls();
   placeSearchInput.value = ''; placeSortSelect.value = 'default';
   clearFilters(); browseFilterStatus.hidden = true; revealResults();
@@ -1512,8 +1536,8 @@ applyBrowseFilterButton.addEventListener('click', async () => {
   browseFilterStatus.hidden = true;
   if (mode === 'all') { clearFilters(); revealResults(); return; }
   applyBrowseFilterButton.disabled = true;
-  applyBrowseFilterButton.dataset.i18nKey = 'browseLoading';
-  applyBrowseFilterButton.textContent = t('browseLoading');
+  setButtonKey(applyBrowseFilterButton, 'browseLoading');
+  setButtonText(applyBrowseFilterButton, t('browseLoading'));
   setBrowseStatus('browseLoading');
   try {
     let origin;
@@ -1560,8 +1584,8 @@ applyBrowseFilterButton.addEventListener('click', async () => {
   } finally {
     if (request === browseRequest) {
       applyBrowseFilterButton.disabled = false;
-      applyBrowseFilterButton.dataset.i18nKey = 'applyBrowse';
-      applyBrowseFilterButton.textContent = t('applyBrowse');
+      setButtonKey(applyBrowseFilterButton, 'applyBrowse');
+      setButtonText(applyBrowseFilterButton, t('applyBrowse'));
     }
   }
 });
