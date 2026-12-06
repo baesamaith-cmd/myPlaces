@@ -1,4 +1,5 @@
 import { buildTransitIndex, findDirectTransitPlaces } from './transit-utils.js';
+import { mountAstryxEntry } from './assets/astryx-entry.js';
 import { filterPlacesByTravelTime, loadTravelTimeGrid, reachableGridRuns } from './travel-time-grid.js';
 import { fetchOneMapRoute } from './onemap-route.js';
 import { formatDistance, filterPlacesWithinRadius, getBoundsForRadius } from './geo-utils.js';
@@ -12,6 +13,8 @@ import {
 import { buildPlaceActionLinks } from './map-links.js';
 import { buildCandidateFromPlace, findDuplicatePlace, formatPlaceReason, upsertUserPlace } from './user-place-utils.js';
 
+mountAstryxEntry();
+
 const STORAGE_KEY = 'myPlaces.userPlaces.v1';
 const LANGUAGE_STORAGE_KEY = 'myPlaces.uiLanguage.v1';
 const DEFAULT_CENTER = [1.3521, 103.8198];
@@ -19,6 +22,8 @@ const DEFAULT_ZOOM = 12;
 
 const translations = {
   ko: {
+    entryDescription: '기억하고 싶은 맛집을 모으고, 지금 갈 수 있는 곳을 찾아보세요.',
+    filterKicker: '장소 찾기', filterHeading: '어디로 가볼까요?', filterDescription: '거리나 이동시간으로 지금 가기 좋은 곳을 찾아보세요.',
     filterTravel: '이동 시간 · 환승 포함', travel60: '60분 이내', travel90: '90분 이내',
     travelEstimateNote: '평일 오전 9시 출발 기준 추정치입니다. 약 500m 격자와 비공식 운행 모형을 사용하며 실시간 운행은 반영하지 않습니다. 경계 부근에서는 실제 도달 가능한 장소도 제외될 수 있습니다. 데이터 요청 시 출발지의 대략적인 격자 구간이 호스트에 전달됩니다.',
     travelAreaSummary: '환승 포함 약 {minutes}분 이내 · 평일 오전 9시 추정 · 약 500m 격자',
@@ -26,7 +31,7 @@ const translations = {
     travelOriginError: '이 위치의 이동시간 데이터가 없습니다. 싱가포르 내 다른 출발지를 선택해 주세요.',
     travelEmpty: '이동시간 안에 일치하는 장소가 없습니다', travelEmptyBody: '시간을 늘리거나 다른 출발지를 선택해 주세요.',
     skipToContent: '본문 바로가기', pageTitle: 'myPlaces — 싱가포르 맛집 지도',
-    originArea: '기준 지역', maxTravelTime: '최대 이동시간', excludeClosed: '폐업·임시휴업 제외', entryTitle: '어떻게 시작할까요?', enterBrowse: '등록된 장소 보기', enterRegister: '내 장소 등록하기', backToEntry: '← 처음으로', switchBrowse: '등록된 장소 보기', switchRegister: '내 장소 등록하기', filterAll: '전체 · 키워드', filterRadius: '거리 반경', filterTransit: '환승 없는 직통', originGps: '내 현재 위치', originHub: '지역 · 지도 기준', hubTanjong: '탄종파가 · 차이나타운', hubOrchard: '오차드', hubBugis: '부기스', hubMarina: '마리나베이', hubPaya: '파야레바', hubAng: '앙모키오', hubJurong: '주롱 이스트', hubMap: '현재 지도 중심', applyBrowse: '필터 적용해서 지도 보기', showAll: '전체 장소 바로 보기', collapseResults: '지도 닫기', browseLoading: '위치와 데이터를 확인 중…', browseError: '위치를 확인할 수 없습니다. 지역 · 지도 기준으로 전환하거나 다시 시도해 주세요.', browseTransitError: '교통 데이터를 불러올 수 없습니다. 다시 시도해 주세요.',
+    originArea: '기준 지역', maxTravelTime: '최대 이동시간', excludeClosed: '폐업·임시휴업 제외', entryTitle: '좋아하는 맛집을 한곳에', enterBrowse: '등록된 장소 보기', enterRegister: '내 장소 등록하기', backToEntry: '← 처음으로', switchBrowse: '등록된 장소 보기', switchRegister: '내 장소 등록하기', filterAll: '전체 · 키워드', filterRadius: '거리 반경', filterTransit: '환승 없는 직통', originGps: '내 현재 위치', originHub: '지역 · 지도 기준', hubTanjong: '탄종파가 · 차이나타운', hubOrchard: '오차드', hubBugis: '부기스', hubMarina: '마리나베이', hubPaya: '파야레바', hubAng: '앙모키오', hubJurong: '주롱 이스트', hubMap: '현재 지도 중심', applyBrowse: '필터 적용해서 지도 보기', showAll: '전체 장소 바로 보기', collapseResults: '지도 닫기', browseLoading: '위치와 데이터를 확인 중…', browseError: '위치를 확인할 수 없습니다. 지역 · 지도 기준으로 전환하거나 다시 시도해 주세요.', browseTransitError: '교통 데이터를 불러올 수 없습니다. 다시 시도해 주세요.',
     heroChip: '싱가포르 맛집 지도',
     heroTitle: '맛집 캡처를 지도에 바로 저장하기',
     heroSubtitle: '스크린샷 업로드 → 글자 인식 → 주소 확인 → 저장',
@@ -135,6 +140,8 @@ const translations = {
     languageToggleAriaLabel: '한/영 전환',
   },
   en: {
+    entryDescription: 'Save the places you love and find somewhere to go next.',
+    filterKicker: 'DISCOVER', filterHeading: 'Where to next?', filterDescription: 'Find a place by distance or travel time.',
     filterTravel: 'Travel time · transfers', travel60: 'Within 60 min', travel90: 'Within 90 min',
     travelEstimateNote: 'Estimated for a 9 am weekday departure using an approximately 500 m grid and an unofficial service model; live service is not included. Reachable places near the cutoff may be omitted. The data host receives the approximate origin grid range.',
     travelAreaSummary: 'About {minutes} min incl. transfers · weekday 9 am estimate · ~500 m grid',
@@ -142,7 +149,7 @@ const translations = {
     travelOriginError: 'No travel-time data is available for this location. Choose another origin in Singapore.',
     travelEmpty: 'No places match this travel time', travelEmptyBody: 'Increase the time limit or choose another origin.',
     skipToContent: 'Skip to main content', pageTitle: 'myPlaces — Singapore Food Map',
-    originArea: 'Origin area', maxTravelTime: 'Maximum travel time', excludeClosed: 'Exclude closed places', entryTitle: 'How would you like to start?', enterBrowse: 'Browse saved places', enterRegister: 'Register a place', backToEntry: '← Back to start', switchBrowse: 'Browse saved places', switchRegister: 'Register a place', filterAll: 'All · Keyword', filterRadius: 'Distance radius', filterTransit: 'Direct transit', originGps: 'My location', originHub: 'Area / Map', hubTanjong: 'Tanjong Pagar', hubOrchard: 'Orchard', hubBugis: 'Bugis', hubMarina: 'Marina Bay', hubPaya: 'Paya Lebar', hubAng: 'Ang Mo Kio', hubJurong: 'Jurong East', hubMap: 'Map center', applyBrowse: 'Apply & update map', showAll: 'Show all places', collapseResults: 'Close map', browseLoading: 'Checking location and data…', browseError: 'Location unavailable. Switch to Area / Map or try again.', browseTransitError: 'Could not load transit data. Please try again.',
+    originArea: 'Origin area', maxTravelTime: 'Maximum travel time', excludeClosed: 'Exclude closed places', entryTitle: 'Your favourite places, together', enterBrowse: 'Browse saved places', enterRegister: 'Register a place', backToEntry: '← Back to start', switchBrowse: 'Browse saved places', switchRegister: 'Register a place', filterAll: 'All · Keyword', filterRadius: 'Distance radius', filterTransit: 'Direct transit', originGps: 'My location', originHub: 'Area / Map', hubTanjong: 'Tanjong Pagar', hubOrchard: 'Orchard', hubBugis: 'Bugis', hubMarina: 'Marina Bay', hubPaya: 'Paya Lebar', hubAng: 'Ang Mo Kio', hubJurong: 'Jurong East', hubMap: 'Map center', applyBrowse: 'Apply & update map', showAll: 'Show all places', collapseResults: 'Close map', browseLoading: 'Checking location and data…', browseError: 'Location unavailable. Switch to Area / Map or try again.', browseTransitError: 'Could not load transit data. Please try again.',
     heroChip: 'Singapore Food Map',
     heroTitle: 'Save screenshot finds to your map',
     heroSubtitle: 'Upload a screenshot → read the text → check the address → save',

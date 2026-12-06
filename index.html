@@ -28,6 +28,7 @@
     />
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV" crossorigin="" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" integrity="sha384-wgw+aLYNQ7dlhK47ZPK7FRACiq7ROZwgFNg0m04avm4CaXS+Z9Y7nMu8yNjBKYC+" crossorigin="" />
+    <link rel="stylesheet" href="./assets/astryx-entry.css" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
@@ -40,7 +41,9 @@
       <aside class="sidebar" id="mainContent" tabindex="-1">
         <header class="hero-topline utility-bar"><p class="eyebrow">myPlaces</p><button id="languageToggleButton" type="button" class="lang-toggle-button" data-i18n-aria-label="languageToggleAriaLabel">English</button></header>
         <section id="entryGateSection" class="panel entry-gate-card">
+          <p class="entry-kicker">SINGAPORE FOOD MAP</p>
           <h1 data-i18n-key="entryTitle">어떻게 시작할까요?</h1>
+          <p class="entry-description" data-i18n-key="entryDescription">기억하고 싶은 맛집을 모으고, 지금 갈 수 있는 곳을 찾아보세요.</p>
           <div class="entry-actions">
             <button id="enterBrowseButton" type="button" class="primary-button" data-i18n-key="enterBrowse">등록된 장소 보기</button>
             <button id="enterRegisterButton" type="button" class="secondary-button" data-i18n-key="enterRegister">내 장소 등록하기</button>
@@ -178,6 +181,7 @@
           <section id="browseFilterPanel" class="panel filter-panel">
             <div id="browseSummaryBar" hidden><span id="browseSummaryText"></span><button id="toggleFilterBodyButton" type="button" class="secondary-button"></button><button id="toggleResultsListButton" type="button" class="primary-button"></button><button id="collapseResultsButton" type="button" class="secondary-button" data-i18n-key="collapseResults">지도 닫기</button></div>
             <div id="browseFilterFormBody">
+            <div class="filter-intro"><p class="section-kicker" data-i18n-key="filterKicker">DISCOVER</p><h2 data-i18n-key="filterHeading">어디로 가볼까요?</h2><p data-i18n-key="filterDescription">거리나 이동시간으로 지금 가기 좋은 곳을 찾아보세요.</p></div>
             <div id="filterModeGroup" class="filter-group" role="group" aria-label="Filter mode">
               <button type="button" class="secondary-button active" data-filter-mode="all" aria-pressed="true" data-i18n-key="filterAll">전체 · 키워드</button><button type="button" class="secondary-button" data-filter-mode="radius" aria-pressed="false" data-i18n-key="filterRadius">거리 반경</button><button type="button" class="secondary-button" data-filter-mode="travel" aria-pressed="false" data-i18n-key="filterTravel">이동 시간 · 환승 포함</button><button type="button" class="secondary-button" data-filter-mode="transit" aria-pressed="false" data-i18n-key="filterTransit">환승 없는 직통</button>
             </div>
