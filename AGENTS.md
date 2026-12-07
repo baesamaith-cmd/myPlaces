@@ -12,7 +12,7 @@ This is a static Singapore restaurant map. `index.html`, `style.css`, and `app.j
 - `node --test tests/parser.test.js` runs one test file.
 - `node --check app.js` checks JavaScript syntax without running the app; substitute another JavaScript file as needed.
 
-GitHub Actions deploys the checked-in static assets to GitHub Pages; it does not build the Astryx bundles. The optional OneMap routing proxy runs separately on Vercel. See `README.md` for deployment and Supabase setup.
+The latest site runs on Vercel and is deployed manually. GitHub Actions deploys the pinned 2026-05-21 commit to GitHub Pages; it does not build the latest Astryx bundles. The OneMap routing proxy runs separately on Vercel. See `README.md` for deployment and Supabase setup.
 
 ## Coding Style & Naming Conventions
 
