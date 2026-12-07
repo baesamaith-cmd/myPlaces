@@ -45,6 +45,43 @@ export function reachableGridRuns(grid, minutes, maxMinutes) {
   return runs;
 }
 
+export function travelTimeContours(grid, minutes, maxMinutes) {
+  if (!grid || !Number.isInteger(grid.rows) || !Number.isInteger(grid.cols) || grid.rows < 1 || grid.cols < 1 ||
+      !Number.isFinite(grid.min_lat) || !Number.isFinite(grid.min_lng) || !Number.isFinite(grid.step) || grid.step <= 0 ||
+      !(minutes instanceof Uint8Array) || minutes.length !== grid.rows * grid.cols ||
+      !Number.isFinite(maxMinutes) || maxMinutes <= 0 || maxMinutes > 90) return [];
+  const thresholds = [15, 30, 45, 60, 75, 90].filter(value => value < maxMinutes).concat(maxMinutes);
+  return thresholds.map(limit => {
+    const polygons = [];
+    const reachable = (row, col) => row >= 0 && row < grid.rows && col >= 0 && col < grid.cols &&
+      minutes[row * grid.cols + col] !== grid.unreachable && minutes[row * grid.cols + col] <= limit;
+    const coordinate = ([col, row]) => [grid.min_lng + col * grid.step, grid.min_lat + row * grid.step];
+    for (let row = -1; row < grid.rows; row++) {
+      for (let col = -1; col < grid.cols; col++) {
+        const corners = [[col, row], [col + 1, row], [col + 1, row + 1], [col, row + 1]];
+        const active = [reachable(row, col), reachable(row, col + 1), reachable(row + 1, col + 1), reachable(row + 1, col)];
+        const count = active.filter(Boolean).length;
+        if (!count) continue;
+        const midpoint = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        const add = points => { const ring = points.map(coordinate); ring.push(ring[0]); polygons.push([ring]); };
+        if (count === 2 && active[0] === active[2]) {
+          active.forEach((isActive, i) => {
+            if (isActive) add([midpoint(corners[(i + 3) % 4], corners[i]), corners[i], midpoint(corners[i], corners[(i + 1) % 4])]);
+          });
+          continue;
+        }
+        const ring = [];
+        for (let i = 0; i < 4; i++) {
+          if (active[i]) ring.push(corners[i]);
+          if (active[i] !== active[(i + 1) % 4]) ring.push(midpoint(corners[i], corners[(i + 1) % 4]));
+        }
+        add(ring);
+      }
+    }
+    return { minutes: limit, geometry: { type: 'MultiPolygon', coordinates: polygons } };
+  });
+}
+
 export async function loadTravelTimeGrid(origin, fetcher = fetch) {
   const response = await fetcher('./data/reachability/manifest.json');
   if (!response.ok) throw new Error('travel-data');

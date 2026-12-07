@@ -26,6 +26,8 @@ Tests use Node's built-in `node:test` and `node:assert/strict`. Add behavior-foc
 
 사용자 관점에서 이상하거나 불편하다고 생각될 만한 부분은 개선한다. 개발 관점에서 일반적이거나 효율적이라는 이유로 사용자의 관점을 무시하지 않는다.
 
+UI 및 UX의 개선이 있을 경우 예상되는 모습을 이미지로 만들어서 사용자의 승인을 받고 진행한다.
+
 ## Commit & Pull Request Guidelines
 
 Recent commits use short, imperative, sentence-style subjects, such as `Add nearby food filter with selectable radius`. Keep each commit focused. Pull requests should explain the user-visible change, list verification performed, link related issues when available, and include screenshots for visual changes.

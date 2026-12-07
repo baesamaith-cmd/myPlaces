@@ -832,6 +832,7 @@ summary:focus-visible {
 .place-action-link {
   position: relative;
   z-index: 2;
+  flex: 1 1 190px;
   gap: 8px;
   padding: 10px 14px;
   font-size: 13px;
@@ -930,7 +931,7 @@ summary:focus-visible {
   }
 
   .map-frame {
-    position: static;
+    position: relative;
   }
 
   #map {
@@ -1121,10 +1122,89 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .place-card .actual-route-status:not(:empty) { margin-top: 12px; padding-top: 12px; border-top: 1px solid #e9e2d8; color: #44403c; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
 .actual-route-status:empty { display: none; }
 #mapPanel { scroll-margin-top: 12px; }
+#travelLegend:not([hidden]) {
+  position: absolute;
+  z-index: 500;
+  right: 16px;
+  bottom: 32px;
+  left: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 12px 15px;
+  border: 1px solid #424750;
+  border-radius: 14px;
+  background: rgba(29, 31, 35, .96);
+  color: #f7f8f8;
+  font-size: 12px;
+  line-height: 1.4;
+  pointer-events: none;
+}
+#travelLegend > strong { flex: 1 0 100%; font-size: 13px; }
+#travelLegend > span { white-space: nowrap; }
+#travelLegend > span:last-child { flex: 1 0 100%; color: #d1d5db; white-space: normal; }
+.travel-legend-swatch {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  margin-right: 4px;
+  border: 1px solid rgba(255, 255, 255, .55);
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+.map-header { border-radius: 16px; }
+#map { border-radius: 16px; }
+#browseFilterPanel {
+  background: #202226;
+  border-color: #3e4249;
+  color: #f7f8f8;
+  box-shadow: 0 8px 28px rgba(28, 25, 23, .15);
+}
+#browseFilterPanel :is(.filter-intro h2, .field-label, .checkbox-row, #browseSummaryText, .astryx-field label) { color: #f7f8f8; }
+#browseFilterPanel .filter-intro > p:last-child { color: #cdd1d6; }
+#browseFilterPanel .filter-intro .section-kicker { color: #ffb08d; }
+#browseFilterPanel :is(.filter-group button, .secondary-button) { border-color: #626871; background: #34373d; color: #f7f8f8; }
+#browseFilterPanel .filter-group button.active { border-color: #df7953; background: #ad3f1c; color: #fff; }
+#browseFilterPanel :is(input:not([type='checkbox']), select),
+#browseFilterPanel #quickFilterControl select { border-color: #626871; background: #34373d; color: #fff; }
+#browseFilterPanel input::placeholder { color: #d0d4d9; }
+#browseFilterPanel .status-message:not(.success):not(.error) { border-color: #545a62; background: #34373d; color: #eceff2; }
+#browseFilterPanel .status-message a { color: #b8dafc; }
+#browseFilterPanel #quickFilterControl .astryx-field { background: #34373d; }
+#browseSummaryText { line-height: 1.5; overflow-wrap: anywhere; }
+#quickFilterControl .astryx-field { padding: 4px; border-radius: 12px; background: var(--surface-muted); }
+#quickFilterControl label { padding-left: 8px; }
 .selected-place-header { display: flex; justify-content: flex-end; margin-bottom: 8px; }
 .active-place-marker { filter: hue-rotate(140deg) saturate(1.8); }
+.restaurant-map-marker { background: transparent; border: 0; }
+.restaurant-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid #fff;
+  border-radius: 50% 50% 50% 4px;
+  background: #c45f3c;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .3);
+  color: #fff;
+  transform: rotate(-45deg);
+}
+.restaurant-pin > * { width: 19px; height: 19px; transform: rotate(45deg); }
 @media (max-width: 760px) {
-  #browseFilterPanel:has(#browseSummaryBar:not([hidden])):has(#browseFilterFormBody[hidden]) { position: sticky; top: 8px; z-index: 900; }
+  #browseFilterPanel:has(#browseSummaryBar:not([hidden])):has(#browseFilterFormBody[hidden]) { position: sticky; top: 8px; z-index: 1100; }
+  #browseFilterPanel:has(#browseSummaryBar:not([hidden])):has(#browseFilterFormBody[hidden]) { padding: 12px; }
+  #browseSummaryBar:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  #browseSummaryText, #quickFilterControl:not([hidden]) { grid-column: 1 / -1; }
+  #browseSummaryBar button { min-width: 0; white-space: normal; }
+  #collapseResultsButton { grid-column: 1 / -1; }
+  .map-frame { position: relative; gap: 0; }
+  #mapPanel { margin-inline: -14px; }
+  #mapPanel .map-header { display: none; }
+  #map { height: min(72dvh, 700px); min-height: 440px; border-radius: 0; }
+  #travelLegend:not([hidden]) { right: 12px; bottom: 30px; left: 12px; padding: 10px 12px; gap: 6px 10px; }
   input,
   select,
   textarea,

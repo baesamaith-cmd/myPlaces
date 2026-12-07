@@ -1,10 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { filterPlacesByTravelTime, gridCellForPoint, gridMinutesAt, loadTravelTimeGrid, reachableGridRuns } from '../travel-time-grid.js';
+import { filterPlacesByTravelTime, gridCellForPoint, gridMinutesAt, loadTravelTimeGrid, reachableGridRuns, travelTimeContours } from '../travel-time-grid.js';
 
 const grid = { rows: 2, cols: 3, min_lat: 1.2, min_lng: 103.6, step: 0.01, unreachable: 255 };
 const times = new Uint8Array([0, 10, 255, 20, 30, 40]);
+const contains = (geometry, point) => geometry.coordinates.some(([ring]) => {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [x1, y1] = ring[i], [x2, y2] = ring[j];
+    if ((y1 > point[1]) !== (y2 > point[1]) && point[0] < (x2 - x1) * (point[1] - y1) / (y2 - y1) + x1) inside = !inside;
+  }
+  return inside;
+});
 
 test('maps points to grid cells without accepting invalid or outside coordinates', () => {
   assert.equal(gridCellForPoint(grid, { lat: 1.21, lng: 103.61 }), 4);
@@ -46,6 +54,32 @@ test('filters restaurants and shaded cells using the same inclusive time limit',
   assert.equal(reachableGridRuns(grid, times, 10).length, 1);
   assert.equal(reachableGridRuns(grid, times, 30).length, 2);
   assert.deepEqual(reachableGridRuns(grid, times, 0), []);
+});
+
+test('contours keep unreachable cells empty and honor the selected time', () => {
+  const [first, last] = travelTimeContours(grid, times, 20);
+  assert.deepEqual([first.minutes, last.minutes], [15, 20]);
+  assert.equal(contains(first.geometry, [103.61, 1.2]), true);
+  assert.equal(contains(first.geometry, [103.6, 1.21]), false);
+  assert.equal(contains(last.geometry, [103.6, 1.21]), true);
+  assert.equal(contains(last.geometry, [103.62, 1.2]), false);
+  assert.deepEqual(travelTimeContours(grid, times, 0), []);
+  assert.deepEqual(travelTimeContours(grid, times, 91), []);
+});
+
+test('contours leave an enclosed unreachable cell empty', () => {
+  const smallGrid = { rows: 3, cols: 3, min_lat: 0, min_lng: 0, step: 1, unreachable: 255 };
+  const [{ geometry }] = travelTimeContours(smallGrid, new Uint8Array([0, 0, 0, 0, 255, 0, 0, 0, 0]), 15);
+  assert.equal(contains(geometry, [1, 1]), false);
+  assert.equal(contains(geometry, [1.1, 1]), false);
+  assert.equal(contains(geometry, [0.1, 0.1]), true);
+});
+
+test('diagonally adjacent reachable cells do not fill the gap between them', () => {
+  const smallGrid = { rows: 2, cols: 2, min_lat: 0, min_lng: 0, step: 1, unreachable: 255 };
+  const [{ geometry }] = travelTimeContours(smallGrid, new Uint8Array([0, 255, 255, 0]), 15);
+  assert.equal(geometry.coordinates.length, 8);
+  assert.equal(geometry.coordinates.every(([ring]) => ring.length === 4), true);
 });
 
 test('published grid provides usable rows for representative Singapore origins', async () => {

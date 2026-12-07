@@ -37,7 +37,7 @@ export function buildTransitIndex(data) {
 
 export function findDirectTransitPlaces(places, origin, index, options = {}) {
   if (!Array.isArray(places) || !origin || !Number.isFinite(origin.lat) || !Number.isFinite(origin.lng) || !index?.stopToRoutes || !index?.railLines || !options || typeof options !== 'object') return [];
-  const { mode = 'all', maxMinutes = 30, maxWalkBusMeters = 450, maxWalkRailMeters = 650 } = options;
+  const { mode = 'all', maxMinutes = 30, maxWalkBusMeters = 450, maxWalkRailMeters = 1000 } = options;
   if (!['all', 'bus', 'rail'].includes(mode) || !(maxMinutes >= 0) || !(maxWalkBusMeters >= 0) || !(maxWalkRailMeters >= 0)) return [];
   const best = new Map();
   const consider = (place, route, minutes) => {

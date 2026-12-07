@@ -1,6 +1,6 @@
-import { buildTransitIndex, findDirectTransitPlaces } from './transit-utils.js';
+import { buildTransitIndex, findDirectTransitPlaces } from './transit-utils.js?v=4';
 import { mountAstryxEntry, mountAstryxButtons, unmountAstryxButtons, mountAstryxCard, unmountAstryxCards, mountAstryxFields, mountAstryxCheckbox, updateAstryxCheckboxLabel } from './assets/astryx-entry.js?v=2';
-import { filterPlacesByTravelTime, loadTravelTimeGrid, reachableGridRuns } from './travel-time-grid.js';
+import { filterPlacesByTravelTime, loadTravelTimeGrid, travelTimeContours } from './travel-time-grid.js?v=4';
 import { fetchOneMapRoute } from './onemap-route.js';
 import { formatDistance, filterPlacesWithinRadius, getBoundsForRadius } from './geo-utils.js';
 import { buildPlaceRecord, parseRestaurantFields } from './parser.js';
@@ -34,6 +34,8 @@ const STORAGE_KEY = 'myPlaces.userPlaces.v1';
 const LANGUAGE_STORAGE_KEY = 'myPlaces.uiLanguage.v1';
 const DEFAULT_CENTER = [1.3521, 103.8198];
 const DEFAULT_ZOOM = 12;
+const TRAVEL_COLORS = ['#72b87b', '#f0c45f', '#e98c86', '#82b9cf', '#a78bc2', '#c18e76'];
+const restaurantIcon = L.divIcon({ className: 'restaurant-map-marker', html: '<span class="restaurant-pin" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3v6a3 3 0 0 0 6 0V3M9 3v18M18 3v18M18 3c-3 2-3 7-3 9h3"/></svg></span>', iconSize: [32, 40], iconAnchor: [16, 38] });
 
 const translations = {
   ko: {
@@ -79,7 +81,7 @@ const translations = {
     sortDefault: '기본순',
     sortRating: '평점 높은순',
     sortReviews: '리뷰 많은순',
-    transitTitle: '환승 0회 직통 (싱가포르 버스·MRT)', transitLocate: '내 위치 직통', transitCenter: '지도 중심 직통', transitMode: '교통 수단', transitTime: '이동 시간', transitAll: '전체', transitBus: '버스', transitRail: 'MRT·LRT', transit15: '15분 이내', transit20: '20분 이내', transit30: '30분 이내', transit45: '45분 이내', transitUnlimited: '전체 직통', sortDuration: '이동시간 짧은순', transitLoading: '교통 데이터와 위치를 확인 중…', transitError: '위치 또는 교통 데이터를 확인할 수 없습니다. 지도 중심 직통을 이용하거나 다시 시도해 주세요.', transitActive: '환승 없는 직통 · {count}개', transitEmpty: '조건에 맞는 직통 맛집이 없습니다', transitEmptyBody: '시간을 늘리거나 다른 출발지를 선택해 보세요.', transitBadge: '{icon} {line}{suffix} 직통 · 약 {minutes}분 ({stops}정거장 · 도보 {walk}m)', transitHint: '{board} 승차 → {alight} 하차', transitAltLines: '다른 직통: {lines}',
+    transitTitle: '환승 0회 직통 (싱가포르 버스·MRT)', transitLocate: '내 위치 직통', transitCenter: '지도 중심 직통', transitMode: '교통 수단', transitTime: '이동 시간', transitAll: '전체', transitBus: '버스', transitRail: 'MRT·LRT', transit15: '15분 이내', transit20: '20분 이내', transit30: '30분 이내', transit45: '45분 이내', transitUnlimited: '전체 직통', sortDuration: '이동시간 짧은순', transitLoading: '교통 데이터와 위치를 확인 중…', transitError: '위치 또는 교통 데이터를 확인할 수 없습니다. 지도 중심 직통을 이용하거나 다시 시도해 주세요.', transitActive: '환승 없는 직통 · {count}개', transitEmpty: '조건에 맞는 직통 맛집이 없습니다', transitEmptyBody: '시간을 늘리거나 다른 출발지를 선택해 보세요.', transitBadge: '{icon} {line}{suffix} 직통 · 약 {minutes}분 ({stops}정거장 · 도보 직선거리 {walk}m)', transitHint: '{board} 승차 → {alight} 하차', transitAltLines: '다른 직통: {lines}',
     sortDistance: '거리 가까운순', nearbyLocate: '내 위치 주변', nearbyCenter: '지도 중심 주변', nearbyClear: '해제', nearbyRadius: '검색 반경',
     nearbyLoading: '위치 확인 중…',
     nearbyGps: '현재 위치 기준 반경 {radius} · {count}개',
@@ -198,7 +200,7 @@ const translations = {
     sortDefault: 'Default',
     sortRating: 'Highest rated',
     sortReviews: 'Most reviews',
-    transitTitle: 'Direct transit (0 transfers)', transitLocate: 'Direct from me', transitCenter: 'Direct from center', transitMode: 'Transit mode', transitTime: 'Travel time', transitAll: 'All', transitBus: 'Bus', transitRail: 'MRT·LRT', transit15: 'Within 15 min', transit20: 'Within 20 min', transit30: 'Within 30 min', transit45: 'Within 45 min', transitUnlimited: 'All direct', sortDuration: 'Shortest travel time', transitLoading: 'Loading transit data and location…', transitError: 'Location or transit data unavailable. Use Direct from center or try again.', transitActive: 'Direct transit · {count} places', transitEmpty: 'No direct routes match', transitEmptyBody: 'Increase the time limit or choose another origin.', transitBadge: '{icon} {line}{suffix} direct · about {minutes} min ({stops} stops · walk {walk}m)', transitHint: 'Board {board} → alight {alight}', transitAltLines: 'Other direct: {lines}',
+    transitTitle: 'Direct transit (0 transfers)', transitLocate: 'Direct from me', transitCenter: 'Direct from center', transitMode: 'Transit mode', transitTime: 'Travel time', transitAll: 'All', transitBus: 'Bus', transitRail: 'MRT·LRT', transit15: 'Within 15 min', transit20: 'Within 20 min', transit30: 'Within 30 min', transit45: 'Within 45 min', transitUnlimited: 'All direct', sortDuration: 'Shortest travel time', transitLoading: 'Loading transit data and location…', transitError: 'Location or transit data unavailable. Use Direct from center or try again.', transitActive: 'Direct transit · {count} places', transitEmpty: 'No direct routes match', transitEmptyBody: 'Increase the time limit or choose another origin.', transitBadge: '{icon} {line}{suffix} direct · about {minutes} min ({stops} stops · straight-line walk {walk}m)', transitHint: 'Board {board} → alight {alight}', transitAltLines: 'Other direct: {lines}',
     sortDistance: 'Nearest first', nearbyLocate: 'Near me', nearbyCenter: 'Near map center', nearbyClear: 'Clear', nearbyRadius: 'Search radius',
     nearbyLoading: 'Finding location…',
     nearbyGps: 'Within {radius} of your location · {count} places',
@@ -706,10 +708,26 @@ function renderPlaces() {
   if (transitState.active) setTransitStatus('transitActive', { count: filteredPlaces.length }, 'success');
   travelAreaLayer?.remove();
   travelAreaLayer = null;
+  const travelLegend = document.getElementById('travelLegend');
+  travelLegend.hidden = !travelTimeState.active;
   if (travelTimeState.active) {
     travelAreaRenderer ||= L.canvas({ padding: 0.5 });
-    travelAreaLayer = L.featureGroup(reachableGridRuns(travelTimeState.grid, travelTimeState.minutes, travelTimeState.maxMinutes)
-      .map(bounds => L.rectangle(bounds, { renderer: travelAreaRenderer, stroke: false, color: '#c2410c', fillOpacity: 0.22, interactive: false }))).addTo(map);
+    const contours = travelTimeContours(travelTimeState.grid, travelTimeState.minutes, travelTimeState.maxMinutes);
+    const legendTitle = document.createElement('strong');
+    legendTitle.textContent = currentLanguage === 'ko' ? '예상 이동시간' : 'Estimated travel time';
+    const items = contours.map((contour, index) => {
+      const item = document.createElement('span');
+      const swatch = document.createElement('span');
+      swatch.className = 'travel-legend-swatch';
+      swatch.style.backgroundColor = TRAVEL_COLORS[index];
+      item.append(swatch, currentLanguage === 'ko' ? `${contour.minutes}분 이내` : `${contour.minutes} min`);
+      return item;
+    });
+    const note = document.createElement('span');
+    note.textContent = currentLanguage === 'ko' ? '약 500m 격자 기반 추정 · 경계 보간' : 'Approximate 500m grid · interpolated edges';
+    travelLegend.replaceChildren(legendTitle, ...items, note);
+    travelAreaLayer = L.featureGroup(contours.map((contour, index) => ({ contour, color: TRAVEL_COLORS[index] })).reverse()
+      .map(({ contour, color }) => L.geoJSON(contour.geometry, { renderer: travelAreaRenderer, style: { stroke: false, fillColor: color, fillOpacity: 0.5 }, interactive: false }))).addTo(map);
     L.circleMarker(travelTimeState.origin, { radius: 7, color: '#fff', weight: 2, fillColor: '#1d4ed8', fillOpacity: 1 }).addTo(travelAreaLayer);
   }
   if (transitRouteLayer) transitRouteLayer.clearLayers();
@@ -727,7 +745,7 @@ function renderPlaces() {
   markerGroup ||= (L.markerClusterGroup ? L.markerClusterGroup({ maxClusterRadius: 42, spiderfyOnMaxZoom: true, showCoverageOnHover: false }) : L.layerGroup()).addTo(map);
 
   filteredPlaces.forEach((place) => {
-    const marker = L.marker([place.lat, place.lng]).addTo(markerGroup);
+    const marker = L.marker([place.lat, place.lng], { icon: restaurantIcon, title: place.name }).addTo(markerGroup);
     marker.bindTooltip(escapeHtml(place.name), { direction: 'top', offset: [0, -24] });
     markers.push(marker);
     bounds.push([place.lat, place.lng]);
@@ -753,8 +771,7 @@ function renderPlaces() {
           <button type="button" class="place-edit-button primary-button" aria-label="${escapeHtml(`${place.name} ${t('placeActionEdit')}`)}">${escapeHtml(t('placeActionEdit'))}</button>
         </div>
       </div>
-      ${place.directRoute ? `<div class="place-transit-badge">${escapeHtml(transitBadge(place.directRoute))}</div><p class="place-transit-route-hint">${escapeHtml(transitHint(place.directRoute))}</p>` : ''}
-      ${selected && place.directRoute ? `<p class="status-message">${currentLanguage === 'ko' ? '기본 선은 정류장을 직선으로 연결한 추정 경로입니다.' : 'The default lines connect stops directly and are approximate.'}</p>` : ''}
+      ${place.directRoute ? `<div class="direct-route-estimate"><div class="place-transit-badge">${escapeHtml(transitBadge(place.directRoute))}</div><p class="place-transit-route-hint">${escapeHtml(transitHint(place.directRoute))}</p>${selected ? `<p class="status-message">${currentLanguage === 'ko' ? '직통 검색의 추정 경로입니다. 기본 선은 정류장을 직선으로 연결합니다.' : 'This direct-route estimate connects stops with straight lines.'}</p>` : ''}</div>` : ''}
       ${Number.isFinite(place.travelMinutes) ? `<div class="place-transit-badge">${escapeHtml(t('travelPlaceMinutes', { minutes: place.travelMinutes }))}</div>` : ''}
       <p class="place-card-note">${escapeHtml(formatPlaceReason(place.reason) || t('placeReasonMissing'))}</p>
       <div class="place-actions">
@@ -830,6 +847,8 @@ function renderPlaces() {
           for (const leg of route.legs) {
             L.polyline(leg.points, { color: leg.mode === 'WALK' ? '#44403c' : leg.mode === 'BUS' ? '#1d4ed8' : '#0f766e', weight: leg.mode === 'WALK' ? 3 : 5, dashArray: leg.mode === 'WALK' ? '6 8' : null }).addTo(transitRouteLayer);
           }
+          const estimate = selectedPlacePanel.querySelector('.direct-route-estimate');
+          if (estimate) estimate.hidden = true;
           const bounds = L.featureGroup(transitRouteLayer.getLayers()).getBounds();
           if (bounds.isValid()) map.fitBounds(bounds, { paddingTopLeft: [72, 110], paddingBottomRight: [48, 48], animate: false });
           const summary = Number.isFinite(route.duration) ? (currentLanguage === 'ko' ? `OneMap 경로 · 약 ${Math.ceil(route.duration / 60)}분` : `OneMap route · about ${Math.ceil(route.duration / 60)} min`) : 'OneMap route';

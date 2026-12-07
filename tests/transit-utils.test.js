@@ -34,3 +34,14 @@ test('real transit data finds restaurants near Orchard and Tanjong Pagar', () =>
     assert.ok(findDirectTransitPlaces(restaurants, origin, real, { maxMinutes: 30 }).length > 0);
   }
 });
+
+test('includes Bukit Batok MRT when the station is beyond 650m from the origin', () => {
+  const real = buildTransitIndex(JSON.parse(readFileSync(new URL('../data/transit-sg.json', import.meta.url))));
+  const restaurants = JSON.parse(readFileSync(new URL('../data/restaurants.json', import.meta.url)));
+  const restaurant = restaurants.find(place => place.name === '麻辣福味 Mala Version 2');
+  const [route] = findDirectTransitPlaces([restaurant], { lat: 1.34897, lng: 103.7563 }, real, { maxMinutes: 30 });
+  assert.equal(route.directRoute.kind, 'rail');
+  assert.equal(route.directRoute.line, 'NS');
+  assert.equal(route.directRoute.boardName, 'Bukit Batok');
+  assert.equal(route.directRoute.alightName, 'Jurong East');
+});
