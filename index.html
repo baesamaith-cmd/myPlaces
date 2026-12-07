@@ -186,10 +186,8 @@
           <section id="browseFilterPanel" class="panel filter-panel">
             <div id="browseFilterFormBody">
             <div class="filter-intro"><p class="section-kicker" data-i18n-key="filterKicker">DISCOVER</p><h2 data-i18n-key="filterHeading">어디로 가볼까요?</h2><p data-i18n-key="filterDescription">거리나 이동시간으로 지금 가기 좋은 곳을 찾아보세요.</p></div>
-            <div id="filterModeGroup" class="filter-group" role="group" aria-label="Filter mode">
-              <button type="button" class="secondary-button active" data-filter-mode="all" aria-pressed="true" data-i18n-key="filterAll">전체 · 키워드</button><button type="button" class="secondary-button" data-filter-mode="radius" aria-pressed="false" data-i18n-key="filterRadius">거리 반경</button><button type="button" class="secondary-button" data-filter-mode="travel" aria-pressed="false" data-i18n-key="filterTravel">이동 시간 · 환승 포함</button><button type="button" class="secondary-button" data-filter-mode="transit" aria-pressed="false" data-i18n-key="filterTransit">환승 없는 직통</button>
-            </div>
-            <div id="originControlGroup" hidden><div class="filter-group" role="group" aria-label="Origin"><button type="button" class="secondary-button active" data-origin-mode="gps" aria-pressed="true" data-i18n-key="originGps">내 현재 위치</button><button type="button" class="secondary-button" data-origin-mode="hub" aria-pressed="false" data-i18n-key="originHub">지역 · 지도 기준</button></div>
+            <div id="filterModeGroup"><label class="field-label" for="filterModeSelect" data-i18n-key="filterModeLabel">검색 조건</label><select id="filterModeSelect"><option value="all" data-i18n-key="filterAll">전체 · 키워드</option><option value="radius" data-i18n-key="filterRadius">거리 반경</option><option value="travel" data-i18n-key="filterTravel">이동 시간 · 환승 포함</option><option value="transit" data-i18n-key="filterTransit">환승 없는 직통</option></select></div>
+            <div id="originControlGroup" hidden><label class="field-label" for="originModeSelect" data-i18n-key="originModeLabel">출발지</label><select id="originModeSelect"><option value="gps" data-i18n-key="originGps">내 현재 위치</option><option value="hub" data-i18n-key="originHub">지역 · 지도 기준</option></select>
               <label class="field-label" for="originHubSelect" id="originHubLabel" hidden data-i18n-key="originArea">기준 지역</label><select id="originHubSelect" aria-label="Origin area" hidden><option value="1.2764,103.8457" data-i18n-key="hubTanjong">탄종파가 · 차이나타운</option><option value="1.3048,103.8318" data-i18n-key="hubOrchard">오차드</option><option value="1.3005,103.8560" data-i18n-key="hubBugis">부기스</option><option value="1.2834,103.8607" data-i18n-key="hubMarina">마리나베이</option><option value="1.3177,103.8926" data-i18n-key="hubPaya">파야레바</option><option value="1.3691,103.8454" data-i18n-key="hubAng">앙모키오</option><option value="1.3329,103.7436" data-i18n-key="hubJurong">주롱 이스트</option><option value="map-center" data-i18n-key="hubMap">현재 지도 중심</option></select>
             </div>
             <div id="radiusOptionsGroup" hidden><label class="field-label" for="nearbyRadiusSelect" data-i18n-key="nearbyRadius">검색 반경</label><select id="nearbyRadiusSelect" aria-label="검색 반경" data-i18n-aria-label="nearbyRadius"><option value="500">500m</option><option value="1000" selected>1km</option><option value="2000">2km</option><option value="3000">3km</option><option value="5000">5km</option><option value="10000">10km</option></select></div>
@@ -199,7 +197,7 @@
 </div>
 
             <label class="checkbox-row"><input id="excludeClosedToggle" type="checkbox" checked /> <span data-i18n-key="excludeClosed">폐업·임시휴업 제외</span></label>
-            <div class="entry-actions"><button id="applyBrowseFilterButton" type="button" class="primary-button" data-i18n-key="applyBrowse">필터 적용해서 지도와 보기</button><button id="showAllPlacesButton" type="button" class="secondary-button" data-i18n-key="showAll">전체 장소 바로 보기</button></div>
+            <div class="entry-actions"><button id="applyBrowseFilterButton" type="button" hidden class="primary-button" data-i18n-key="applyBrowse">필터 적용해서 지도와 보기</button><button id="showAllPlacesButton" type="button" class="secondary-button" data-i18n-key="showAll">전체 장소 바로 보기</button></div>
             <p id="browseFilterStatus" class="status-message" aria-live="polite" hidden></p>
             </div>
           </section>
@@ -251,6 +249,6 @@
     <script defer src="https://unpkg.com/tesseract.js@5/dist/tesseract.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="./config.js"></script>
-    <script type="module" src="./app.js?v=8"></script>
+    <script type="module" src="./app.js?v=9"></script>
   </body>
 </html>
