@@ -1,5 +1,5 @@
 import { buildTransitIndex, findDirectTransitPlaces, buildDirectTransitGrid } from './transit-utils.js?v=6';
-import { mountAstryxEntry, mountAstryxButtons, unmountAstryxButtons, mountAstryxCard, unmountAstryxCards, mountAstryxFields, mountAstryxCheckbox, updateAstryxCheckboxLabel } from './assets/astryx-entry.js?v=2';
+import { mountShadcnButtons, unmountShadcnButtons, mountShadcnCard, unmountShadcnCards, mountShadcnFields, mountShadcnCheckbox, updateShadcnCheckboxLabel } from './assets/shadcn-entry.js?v=2';
 import { filterPlacesByTravelTime, loadTravelTimeGrid, travelTimeContours } from './travel-time-grid.js?v=4';
 import { fetchOneMapRoute } from './onemap-route.js';
 import { formatDistance, filterPlacesWithinRadius, getBoundsForRadius } from './geo-utils.js';
@@ -13,13 +13,12 @@ import {
 import { buildPlaceActionLinks } from './map-links.js';
 import { buildCandidateFromPlace, findDuplicatePlace, formatPlaceReason, upsertUserPlace } from './user-place-utils.js';
 
-mountAstryxEntry();
-mountAstryxButtons(document);
-mountAstryxFields();
-mountAstryxCheckbox();
+mountShadcnButtons(document);
+mountShadcnFields();
+mountShadcnCheckbox();
 
 function setButtonText(button, text) {
-  const label = button.querySelector('.astryx-text');
+  const label = button.querySelector('.shadcn-text');
   if (label) label.textContent = text;
   else button.textContent = text;
   button.setAttribute('aria-label', text);
@@ -112,7 +111,7 @@ const translations = {
     syncStatusClientError: 'Supabase 클라이언트를 만들지 못했습니다.',
     syncStatusInitError: '공용 저장소 초기화에 실패했어요. README의 Supabase 설정을 다시 확인해주세요.',
     collectionKicker: '모음',
-    savedPlacesTitle: '저장된 장소',
+    savedPlacesTitle: '식당 목록',
     placeCount: '{count}개',
     placeActionEdit: '수정하기',
     placeActionView: '구글맵에서 보기',
@@ -231,7 +230,7 @@ const translations = {
     syncStatusClientError: 'Could not create the Supabase client.',
     syncStatusInitError: 'Shared storage initialization failed. Please review the Supabase setup in the README.',
     collectionKicker: 'Collection',
-    savedPlacesTitle: 'Saved places',
+    savedPlacesTitle: 'Restaurants',
     placeCount: '{count} places',
     placeActionEdit: 'Edit',
     placeActionView: 'View on Google Maps',
@@ -313,9 +312,9 @@ function updateLanguageToggleButton() {
 
 function applyTranslations() {
   document.title = t('pageTitle');
-  updateAstryxCheckboxLabel(t('excludeClosed'));
+  updateShadcnCheckboxLabel(t('excludeClosed'));
   document.querySelectorAll('[data-i18n-key]').forEach((node) => {
-    if (node.matches('button.astryx-button')) setButtonText(node, t(node.dataset.i18nKey));
+    if (node.matches('button.shadcn-button')) setButtonText(node, t(node.dataset.i18nKey));
     else node.textContent = t(node.dataset.i18nKey);
   });
 
@@ -416,15 +415,15 @@ function updateBrowseSummary() {
     quickFilterSelect.replaceChildren(...Array.from(source.options, option => option.cloneNode(true)));
     quickFilterSelect.value = source.value;
   }
-  setButtonText(toggleFilterBodyButton, ko ? '조건 변경' : 'Edit filters');
+  setButtonText(toggleFilterBodyButton, browseFilterFormBody.hidden ? (ko ? '필터' : 'Filters') : (ko ? '필터 닫기' : 'Close filters'));
   toggleFilterBodyButton.setAttribute('aria-expanded', String(!browseFilterFormBody.hidden));
   setButtonText(toggleResultsListButton, resultsSection.hidden ? (ko ? `목록 보기 (${resultCount}개)` : `Show list (${resultCount})`) : (ko ? '목록 숨기기' : 'Hide list'));
   toggleResultsListButton.setAttribute('aria-expanded', String(!resultsSection.hidden));
 }
 function clearSelectedPlace() {
   selectedPlacePanel.hidden = true;
-  unmountAstryxButtons(selectedPlacePanel);
-  unmountAstryxCards(selectedPlacePanel);
+  unmountShadcnButtons(selectedPlacePanel);
+  unmountShadcnCards(selectedPlacePanel);
   selectedPlacePanel.innerHTML = '';
   transitRouteLayer?.clearLayers();
   if (activeMarker) activeMarker.getElement()?.classList.remove('active-place-marker');
@@ -751,8 +750,8 @@ function renderPlaces() {
     if (!transitRouteLayer) transitRouteLayer = L.layerGroup().addTo(map);
     L.circleMarker(transitState.origin, { radius: 7, color: '#fff', fillColor: '#1d4ed8', fillOpacity: 1 }).addTo(transitRouteLayer);
   }
-  unmountAstryxButtons(placeList);
-  unmountAstryxCards(placeList);
+  unmountShadcnButtons(placeList);
+  unmountShadcnCards(placeList);
   placeList.innerHTML = '';
   clearMarkers();
   setActiveCard(null);
@@ -769,6 +768,11 @@ function renderPlaces() {
     function createPlaceCardContent(selected = false) {
     const actionLinks = buildPlaceActionLinks(place, travelTimeState.active ? { origin: travelTimeState.origin, travelmode: 'transit' } : transitState.active ? { origin: transitState.origin, travelmode: 'transit' } : nearbyState.active ? { origin: nearbyState.origin } : {});
     const ratingLabel = formatRatingLabel(place);
+    if (!selected) {
+      const travelMinutes = Number.isFinite(place.travelMinutes) ? place.travelMinutes : place.directRoute?.estimatedMinutes;
+      const meta = [ratingLabel, place.category, Number.isFinite(place.distanceMeters) ? formatDistance(place.distanceMeters) : '', Number.isFinite(travelMinutes) ? t('travelPlaceMinutes', { minutes: travelMinutes }) : ''].filter(Boolean).map(escapeHtml).join(' · ');
+      return `<a class="place-list-link" href="${escapeHtml(actionLinks.viewUrl)}" target="_blank" rel="noreferrer noopener" aria-label="${escapeHtml(`${place.name} ${t('placeActionView')}`)}"><span class="place-list-icon" aria-hidden="true">⌖</span><span class="place-list-info"><span class="place-list-name">${escapeHtml(place.name)}</span>${meta ? `<span class="place-list-meta">${meta}</span>` : ''}</span><span class="place-list-arrow" aria-hidden="true">↗</span></a>`;
+    }
     const hasBadges = Boolean(ratingLabel || place.category || Number.isFinite(place.distanceMeters));
     return `
       <div class="place-card-glow"></div>
@@ -824,8 +828,8 @@ function renderPlaces() {
     }
     const item = document.createElement('li');
     item.className = 'place-card';
-    mountAstryxCard(item, createPlaceCardContent());
-    mountAstryxButtons(item);
+    mountShadcnCard(item, createPlaceCardContent());
+    mountShadcnButtons(item);
     const editButton = item.querySelector('.place-edit-button');
     editButton?.addEventListener('click', (event) => {
       event.stopPropagation();
@@ -844,8 +848,8 @@ function renderPlaces() {
       activeMarker = marker;
       marker.getElement()?.classList.add('active-place-marker');
       selectedPlacePanel.innerHTML = '<div class="place-card"></div>';
-      mountAstryxCard(selectedPlacePanel.querySelector('.place-card'), createPlaceCardContent(true));
-      mountAstryxButtons(selectedPlacePanel);
+      mountShadcnCard(selectedPlacePanel.querySelector('.place-card'), createPlaceCardContent(true));
+      mountShadcnButtons(selectedPlacePanel);
       selectedPlacePanel.hidden = false;
       selectedPlacePanel.querySelector('#closeSelectedPlaceButton').addEventListener('click', () => { clearSelectedPlace(); transitRouteLayer?.clearLayers(); });
       selectedPlacePanel.querySelector('.place-edit-button').addEventListener('click', () => startEditingPlace(place));
@@ -1513,6 +1517,7 @@ function showView(view, keepMap = false) {
   if (view === 'browse') {
     browseSummaryBar.hidden = false;
     browseFilterFormBody.hidden = true;
+    resultsSection.hidden = false;
     setMapVisible(true);
     renderPlaces();
   }
@@ -1669,7 +1674,7 @@ applyBrowseFilterButton.addEventListener('click', async () => {
 });
 
 placeSearchInput.addEventListener('input', () => { if (!mapPanel.hidden) renderPlaces(); });
-placeSortSelect.addEventListener('change', () => { if (!mapPanel.hidden && browseFilterFormBody.hidden) renderPlaces(); });
+placeSortSelect.addEventListener('change', () => { if (!mapPanel.hidden) renderPlaces(); });
 excludeClosedToggle.addEventListener('change', () => { if (!mapPanel.hidden && browseFilterFormBody.hidden) renderPlaces(); });
 runOcrButton.addEventListener('click', handleRunOcr);
 previewButton.addEventListener('click', handlePreview);

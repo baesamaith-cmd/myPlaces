@@ -2,17 +2,17 @@
 
 ## Project Structure & Module Organization
 
-This is a static Singapore restaurant map. `index.html`, `style.css`, and `app.js` contain the interface and application flow. `astryx-entry.js` defines Astryx components; its generated bundles are in `assets/`. Root-level utility modules handle OCR parsing, geography, transit, map links, user places, and cloud synchronization. Data lives in `data/`, tests in `tests/`, database migrations in `supabase/`, and the OneMap routing proxy in `route-service/`. Deployment configuration is in `.github/workflows/`; design notes are in `docs/`.
+This is a static Singapore restaurant map. `index.html`, `style.css`, and `app.js` contain the interface and application flow. `shadcn-entry.js` mounts the shadcn/ui components in `components/ui/`; generated bundles are in `assets/`. Root-level utility modules handle OCR parsing, geography, transit, map links, user places, and cloud synchronization. Data lives in `data/`, tests in `tests/`, database migrations in `supabase/`, and the OneMap routing proxy in `route-service/`. Deployment configuration is in `.github/workflows/`; design notes are in `docs/`.
 
 ## Build, Test, and Development Commands
 
 - `python3 -m http.server 8000` serves the project locally at `http://localhost:8000`.
-- `npm ci && npm run build` installs dependencies and regenerates Astryx JavaScript and CSS in `assets/`; run it after changing Astryx components or themes and commit the resulting bundles.
+- `npm ci && npm run build` installs dependencies and regenerates shadcn JavaScript and CSS in `assets/`; run it after changing shadcn components or styles and commit the resulting bundles.
 - `npm test` runs the complete Node.js test suite using `node --test`.
 - `node --test tests/parser.test.js` runs one test file.
 - `node --check app.js` checks JavaScript syntax without running the app; substitute another JavaScript file as needed.
 
-The latest site runs on Vercel and is deployed manually. GitHub Actions deploys the pinned 2026-05-21 commit to GitHub Pages; it does not build the latest Astryx bundles. The OneMap routing proxy runs separately on Vercel. See `README.md` for deployment and Supabase setup.
+The latest site runs on Vercel and is deployed manually. GitHub Actions deploys the pinned 2026-05-21 commit to GitHub Pages; it does not build the latest shadcn bundles. The OneMap routing proxy runs separately on Vercel. See `README.md` for deployment and Supabase setup.
 
 ## Coding Style & Naming Conventions
 

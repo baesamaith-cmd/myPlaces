@@ -4,17 +4,21 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "build": "esbuild astryx-entry.js --bundle --format=esm --minify --outdir=assets"
+    "build": "tailwindcss -i shadcn.css -o assets/shadcn.css --minify && esbuild shadcn-entry.js --bundle --format=esm --minify --outfile=assets/shadcn-entry.js && cp components/ui/LICENSE.md assets/shadcn-LICENSE.txt"
   },
   "dependencies": {
-    "@astryxdesign/core": "^0.7.16",
-    "@astryxdesign/theme-neutral": "^0.7.16",
-    "@stylexjs/stylex": "^0.19.2",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.88.0",
+    "radix-ui": "^1.8.3",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
-    "@astryxdesign/cli": "^0.7.16",
-    "esbuild": "^0.28.2"
+    "@tailwindcss/cli": "^4.3.5",
+    "esbuild": "^0.28.2",
+    "jsdom": "^29.1.1",
+    "tailwindcss": "^4.3.5"
   }
 }

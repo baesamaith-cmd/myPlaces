@@ -1,0 +1,20 @@
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@source './components/ui';
+@theme inline {
+  --color-background: #ffffff;
+  --color-foreground: #1c1917;
+  --color-primary: #c2410c;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #efeae1;
+  --color-secondary-foreground: #1c1917;
+  --color-accent: #efeae1;
+  --color-accent-foreground: #1c1917;
+  --color-card: #ffffff;
+  --color-card-foreground: #1c1917;
+  --color-border: #d6d0c4;
+  --color-input: #d6d0c4;
+  --color-ring: #c2410c;
+  --color-muted-foreground: #57534e;
+  --color-destructive: #b91c1c;
+}

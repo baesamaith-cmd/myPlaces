@@ -251,3 +251,51 @@ test('index, css, and app pass Front-End Checklist invariants', () => {
     assert.match(tag[0], /aria-label="\$\{escapeHtml\(`\$\{place\.name\}/);
   }
 });
+
+test('mobile gateway opens the list, links to Google Maps and refines travel time', async () => {
+  const { JSDOM } = await import('jsdom');
+  const dom = new JSDOM(html, { url: 'http://localhost:8000/', pretendToBeVisual: true });
+  for (const key of ['window', 'document', 'HTMLElement', 'Element', 'Node', 'Event', 'MutationObserver', 'getComputedStyle', 'localStorage']) globalThis[key] = dom.window[key];
+  Object.defineProperty(globalThis, 'navigator', { value: dom.window.navigator, configurable: true });
+  dom.window.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {} });
+  dom.window.HTMLElement.prototype.scrollIntoView = function () {};
+  let layer;
+  layer = new Proxy({}, { get: (_, key) => key === 'then' ? undefined : key === 'getBounds' ? () => ({ isValid: () => false }) : key === 'getZoom' ? () => 12 : key === 'getElement' ? () => null : key === 'getCenter' ? () => ({ lat: 1.3, lng: 103.8 }) : key === 'getLayers' ? () => [] : () => layer });
+  globalThis.L = new Proxy({}, { get: () => () => layer });
+  dom.window.MYPLACES_SUPABASE_CONFIG = {};
+  dom.window.MYPLACES_ROUTE_ENDPOINT = '';
+  globalThis.fetch = async (url) => {
+    try { return new Response(readFileSync(new URL(`../${String(url).replace(/^\.\//, '')}`, import.meta.url)), { status: 200 }); }
+    catch { return new Response('', { status: 404 }); }
+  };
+  await import('../app.js?gateway-test');
+  const waitFor = async (predicate) => {
+    for (let i = 0; i < 200 && !predicate(); i++) await new Promise(resolve => setTimeout(resolve, 25));
+    assert.ok(predicate(), 'application did not finish loading');
+  };
+  await waitFor(() => document.querySelector('#placeList .place-list-link'));
+  document.getElementById('enterBrowseButton').click();
+  assert.equal(document.getElementById('mapPanel').hidden, false);
+  assert.equal(document.getElementById('resultsSection').hidden, false);
+  const link = document.querySelector('#placeList .place-list-link');
+  assert.ok(new URL(link.href).hostname.endsWith('google.com'));
+  assert.equal(link.target, '_blank');
+  const search = document.getElementById('placeSearchInput');
+  search.value = '__no_matching_place__';
+  search.dispatchEvent(new Event('input', { bubbles: true }));
+  assert.match(document.getElementById('placeCount').textContent, /0/);
+  search.value = '';
+  search.dispatchEvent(new Event('input', { bubbles: true }));
+  document.getElementById('toggleFilterBodyButton').click();
+  document.querySelector('[data-filter-mode="travel"]').click();
+  document.querySelector('[data-origin-mode="hub"]').click();
+  document.getElementById('originHubSelect').value = '1.3048,103.8318';
+  document.getElementById('applyBrowseFilterButton').click();
+  await waitFor(() => !document.getElementById('travelLegend').hidden);
+  const quick = document.getElementById('quickFilterSelect');
+  quick.value = '40';
+  quick.dispatchEvent(new Event('change', { bubbles: true }));
+  assert.equal(document.getElementById('travelTimeSelect').value, '40');
+  assert.equal(document.getElementById('resultsSection').hidden, false);
+  dom.window.close();
+});

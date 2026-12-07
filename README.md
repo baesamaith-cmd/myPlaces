@@ -75,7 +75,7 @@ GitHub 저장소 **Settings → Secrets and variables → Actions → Variables*
 npm test
 ```
 
-Astryx 시작 화면의 구성 요소나 테마를 변경했다면 `npm ci && npm run build`로 `assets/astryx-entry.js`와 CSS를 다시 생성합니다. GitHub Pages는 이 빌드 결과를 사용합니다.
+shadcn/ui 구성 요소나 스타일을 변경했다면 `npm ci && npm run build`로 `assets/shadcn-entry.js`와 `assets/shadcn.css`를 다시 생성합니다. 최신 Vercel 사이트는 이 빌드 결과를 사용합니다.
 
 ## 데이터 출처와 사용 방식
 

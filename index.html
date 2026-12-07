@@ -28,8 +28,9 @@
     />
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV" crossorigin="" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" integrity="sha384-wgw+aLYNQ7dlhK47ZPK7FRACiq7ROZwgFNg0m04avm4CaXS+Z9Y7nMu8yNjBKYC+" crossorigin="" />
-    <link rel="stylesheet" href="./assets/astryx-entry.css" />
-    <link rel="stylesheet" href="./style.css?v=7" />
+    <link rel="stylesheet" href="./assets/shadcn.css?v=1" />
+    <link rel="license" href="./assets/shadcn-LICENSE.txt" />
+    <link rel="stylesheet" href="./style.css?v=9" />
   </head>
   <body>
     <a class="skip-link" href="#mainContent" data-i18n-key="skipToContent">본문 바로가기</a>
@@ -180,6 +181,7 @@
           <div class="mode-bar"><button id="backToEntryButton" type="button" class="secondary-button back-to-entry" data-i18n-key="backToEntry">← 뒤로</button><button id="switchToRegisterButton" type="button" class="secondary-button" data-i18n-key="switchRegister">내 장소 등록하기</button></div>
           <div id="browseSearchBar">
             <input id="placeSearchInput" type="search" placeholder="장소 검색" data-i18n-placeholder="searchPlaces" data-i18n-aria-label="searchPlaces" aria-label="장소 검색" />
+            <button id="toggleFilterBodyButton" type="button" class="secondary-button" aria-controls="browseFilterFormBody">필터</button>
           </div>
           <section id="browseFilterPanel" class="panel filter-panel">
             <div id="browseFilterFormBody">
@@ -195,15 +197,7 @@
             <div id="transitOptionsGroup" hidden><label class="field-label" for="transitModeSelect" data-i18n-key="transitMode">교통 수단</label><select id="transitModeSelect" aria-label="교통 수단" data-i18n-aria-label="transitMode"><option value="all" data-i18n-key="transitAll">전체</option><option value="bus" data-i18n-key="transitBus">버스</option><option value="rail" data-i18n-key="transitRail">MRT·LRT</option></select>
               <label class="field-label" for="transitTimeSelect" data-i18n-key="maxTravelTime">최대 이동시간</label><select id="transitTimeSelect" aria-label="이동 시간" data-i18n-aria-label="transitTime"><option value="15" data-i18n-key="transit15">15분 이내</option><option value="20" data-i18n-key="transit20">20분 이내</option><option value="30" data-i18n-key="transit30" selected>30분 이내</option><option value="40" data-i18n-key="transit40">40분 이내</option><option value="45" data-i18n-key="transit45">45분 이내</option><option value="0" data-i18n-key="transitUnlimited">전체 직통</option></select>
 </div>
-          <div class="list-toolbar">
-            <label class="field-label" for="placeSortSelect" data-i18n-key="sortPlaces">정렬 기준</label><select id="placeSortSelect" data-i18n-aria-label="sortPlaces" aria-label="정렬">
-              <option value="default" data-i18n-key="sortDefault">기본순</option>
-              <option value="rating-desc" data-i18n-key="sortRating">평점 높은순</option>
-              <option value="reviews-desc" data-i18n-key="sortReviews">리뷰 많은순</option>
-              <option value="duration-asc" data-i18n-key="sortDuration">이동시간 짧은순</option>
-              <option value="distance-asc" data-i18n-key="sortDistance">거리 가까운순</option>
-            </select>
-          </div>
+
             <label class="checkbox-row"><input id="excludeClosedToggle" type="checkbox" checked /> <span data-i18n-key="excludeClosed">폐업·임시휴업 제외</span></label>
             <div class="entry-actions"><button id="applyBrowseFilterButton" type="button" class="primary-button" data-i18n-key="applyBrowse">필터 적용해서 지도와 보기</button><button id="showAllPlacesButton" type="button" class="secondary-button" data-i18n-key="showAll">전체 장소 바로 보기</button></div>
             <p id="browseFilterStatus" class="status-message" aria-live="polite" hidden></p>
@@ -211,7 +205,19 @@
           </section>
           <section id="selectedPlacePanel" class="panel selected-place-panel" hidden></section>
           <section id="resultsSection" class="panel list-panel" hidden>
-            <div class="list-header"><div><p class="section-kicker" data-i18n-key="collectionKicker">Collection</p><h2 data-i18n-key="savedPlacesTitle">저장된 장소</h2></div><span id="placeCount">0개</span></div>
+            <div class="list-header">
+              <div><h2 data-i18n-key="savedPlacesTitle">식당 목록</h2><span id="placeCount">0개</span></div>
+              <div class="list-toolbar">
+                <label class="field-label" for="placeSortSelect" data-i18n-key="sortPlaces">정렬 기준</label>
+                <select id="placeSortSelect" data-i18n-aria-label="sortPlaces" aria-label="정렬">
+                  <option value="default" data-i18n-key="sortDefault">기본순</option>
+                  <option value="rating-desc" data-i18n-key="sortRating">평점 높은순</option>
+                  <option value="reviews-desc" data-i18n-key="sortReviews">리뷰 많은순</option>
+                  <option value="duration-asc" data-i18n-key="sortDuration">이동시간 짧은순</option>
+                  <option value="distance-asc" data-i18n-key="sortDistance">거리 가까운순</option>
+                </select>
+              </div>
+            </div>
             <ul id="placeList" class="place-list"></ul>
           </section>
         </div>
@@ -229,7 +235,7 @@
               <span class="badge" data-i18n-key="mapBadgeAddress">Address Check</span>
             </div>
           </div>
-          <div id="browseSummaryBar" hidden><span id="browseSummaryText" aria-live="polite"></span><div id="quickFilterControl" hidden><label for="quickFilterSelect" id="quickFilterLabel">이동시간</label><select id="quickFilterSelect"></select></div><button id="toggleFilterBodyButton" type="button" class="secondary-button"></button><button id="toggleResultsListButton" type="button" class="primary-button"></button><button id="collapseResultsButton" type="button" class="secondary-button" data-i18n-key="collapseResults">지도 닫기</button></div>
+          <div id="browseSummaryBar" hidden><span id="browseSummaryText" aria-live="polite"></span><div id="quickFilterControl" hidden><label for="quickFilterSelect" id="quickFilterLabel">이동시간</label><select id="quickFilterSelect"></select></div><button id="toggleResultsListButton" type="button" class="primary-button"></button><button id="collapseResultsButton" type="button" class="secondary-button" data-i18n-key="collapseResults">지도 닫기</button></div>
           <div id="map" aria-label="맛집 지도" data-i18n-aria-label="mapAriaLabel"></div>
           <div id="travelLegend" aria-live="polite" hidden></div>
         </section>
@@ -245,6 +251,6 @@
     <script defer src="https://unpkg.com/tesseract.js@5/dist/tesseract.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="./config.js"></script>
-    <script type="module" src="./app.js?v=6"></script>
+    <script type="module" src="./app.js?v=8"></script>
   </body>
 </html>
