@@ -1494,6 +1494,12 @@ function showView(view, keepMap = false) {
   clearSelectedPlace();
   browseFilterStatus.hidden = true;
   setMapVisible(keepMap);
+  if (view === 'browse') {
+    browseSummaryBar.hidden = false;
+    browseFilterFormBody.hidden = true;
+    setMapVisible(true);
+    renderPlaces();
+  }
 }
 
 function setBrowseStatus(key, params = {}, variant = 'default') {
@@ -1552,7 +1558,11 @@ document.querySelectorAll('.back-to-entry').forEach(button => button.addEventLis
 document.querySelectorAll('[data-filter-mode]').forEach(button => button.addEventListener('click', () => { filterMode = button.dataset.filterMode; updateFilterControls(); }));
 document.querySelectorAll('[data-origin-mode]').forEach(button => button.addEventListener('click', () => { originMode = button.dataset.originMode; updateFilterControls(); }));
 document.getElementById('collapseResultsButton').addEventListener('click', () => { browseRequest++; applyBrowseFilterButton.disabled = false; setButtonKey(applyBrowseFilterButton, 'applyBrowse'); setButtonText(applyBrowseFilterButton, t('applyBrowse')); resultsSection.hidden = true; browseSummaryBar.hidden = true; browseFilterFormBody.hidden = false; clearSelectedPlace(); transitRouteLayer?.clearLayers(); setMapVisible(false); });
-toggleFilterBodyButton.addEventListener('click', () => { browseFilterFormBody.hidden = !browseFilterFormBody.hidden; updateBrowseSummary(); });
+toggleFilterBodyButton.addEventListener('click', () => {
+  browseFilterFormBody.hidden = !browseFilterFormBody.hidden;
+  updateBrowseSummary();
+  if (!browseFilterFormBody.hidden) browseFilterFormBody.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+});
 toggleResultsListButton.addEventListener('click', () => { resultsSection.hidden = !resultsSection.hidden; updateBrowseSummary(); });
 quickFilterSelect.addEventListener('change', () => {
   const value = Number(quickFilterSelect.value);
@@ -1638,7 +1648,7 @@ applyBrowseFilterButton.addEventListener('click', async () => {
   }
 });
 
-placeSearchInput.addEventListener('input', () => { if (!mapPanel.hidden && browseFilterFormBody.hidden) renderPlaces(); });
+placeSearchInput.addEventListener('input', () => { if (!mapPanel.hidden) renderPlaces(); });
 placeSortSelect.addEventListener('change', () => { if (!mapPanel.hidden && browseFilterFormBody.hidden) renderPlaces(); });
 excludeClosedToggle.addEventListener('change', () => { if (!mapPanel.hidden && browseFilterFormBody.hidden) renderPlaces(); });
 runOcrButton.addEventListener('click', handleRunOcr);

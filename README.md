@@ -1,6 +1,6 @@
 # myPlaces
 
-GitHub Pages에서 바로 배포할 수 있는 정적 지도 MVP입니다.
+싱가포르 음식점을 탐색하는 정적 지도입니다. 최신 사이트는 [Vercel](https://myplaces-map-baesamaith.vercel.app/)에서 제공합니다.
 
 ## 구성
 - `index.html`: 메인 페이지, OCR 업로드 UI, Supabase 공용 저장 UI
@@ -163,9 +163,12 @@ node --check config.example.js
 ```
 
 ## 배포
-GitHub Pages를 켜면 바로 웹으로 공개할 수 있습니다.
 
-배포 전에 확인할 것:
+- `main`에는 최신 소스가 있습니다. Vercel의 최신 사이트는 현재 CLI로 배포하며, GitHub에 푸시해도 자동으로 갱신되지 않습니다.
+- GitHub Pages는 `.github/workflows/deploy-pages.yml`에서 2026년 5월 21일 커밋 `40fa5c6`을 지정해 배포합니다. 최신 코드를 되돌리지 않고 기존 사이트만 해당 버전으로 유지합니다.
+- 두 사이트의 브라우저 로컬 저장소는 주소별로 분리됩니다. 공용 Supabase 설정은 동일하지만, 한쪽 기기에만 저장된 장소는 다른 주소에 자동으로 나타나지 않을 수 있습니다.
+
+GitHub Pages 배포 전에 확인할 것:
 - `supabase/schema.sql` 실행 완료
 - GitHub Actions Variables에 `SUPABASE_URL`, `SUPABASE_ANON_KEY` 추가
 - 필요하면 GitHub Pages source를 **GitHub Actions** 로 전환

@@ -37,7 +37,7 @@ test('never returns upstream error details or credentials', async () => {
 
 test('accepts documented local development origins and rejects other origins', async () => {
   const handler = createHandler({ env: { ONEMAP_TOKEN: 'test' }, fetcher: async () => Response.json({ plan: {} }) });
-  for (const site of ['http://localhost:8000', 'http://127.0.0.1:8000']) {
+  for (const site of ['http://localhost:8000', 'http://127.0.0.1:8000', 'https://myplaces-map-baesamaith.vercel.app']) {
     const response = await handler(request(body, site));
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('access-control-allow-origin'), site);

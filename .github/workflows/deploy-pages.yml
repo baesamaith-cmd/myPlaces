@@ -24,6 +24,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: 40fa5c68e5ec63c3940d3516c79aa69ce901ff6e
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

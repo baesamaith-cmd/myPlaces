@@ -29,7 +29,7 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV" crossorigin="" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" integrity="sha384-wgw+aLYNQ7dlhK47ZPK7FRACiq7ROZwgFNg0m04avm4CaXS+Z9Y7nMu8yNjBKYC+" crossorigin="" />
     <link rel="stylesheet" href="./assets/astryx-entry.css" />
-    <link rel="stylesheet" href="./style.css?v=4" />
+    <link rel="stylesheet" href="./style.css?v=5" />
   </head>
   <body>
     <a class="skip-link" href="#mainContent" data-i18n-key="skipToContent">본문 바로가기</a>
@@ -178,8 +178,10 @@
         </div>
         <div id="browseSection" hidden>
           <div class="mode-bar"><button id="backToEntryButton" type="button" class="secondary-button back-to-entry" data-i18n-key="backToEntry">← 뒤로</button><button id="switchToRegisterButton" type="button" class="secondary-button" data-i18n-key="switchRegister">내 장소 등록하기</button></div>
+          <div id="browseSearchBar">
+            <input id="placeSearchInput" type="search" placeholder="장소 검색" data-i18n-placeholder="searchPlaces" data-i18n-aria-label="searchPlaces" aria-label="장소 검색" />
+          </div>
           <section id="browseFilterPanel" class="panel filter-panel">
-            <div id="browseSummaryBar" hidden><span id="browseSummaryText" aria-live="polite"></span><div id="quickFilterControl" hidden><label for="quickFilterSelect" id="quickFilterLabel">이동시간</label><select id="quickFilterSelect"></select></div><button id="toggleFilterBodyButton" type="button" class="secondary-button"></button><button id="toggleResultsListButton" type="button" class="primary-button"></button><button id="collapseResultsButton" type="button" class="secondary-button" data-i18n-key="collapseResults">지도 닫기</button></div>
             <div id="browseFilterFormBody">
             <div class="filter-intro"><p class="section-kicker" data-i18n-key="filterKicker">DISCOVER</p><h2 data-i18n-key="filterHeading">어디로 가볼까요?</h2><p data-i18n-key="filterDescription">거리나 이동시간으로 지금 가기 좋은 곳을 찾아보세요.</p></div>
             <div id="filterModeGroup" class="filter-group" role="group" aria-label="Filter mode">
@@ -194,7 +196,6 @@
               <label class="field-label" for="transitTimeSelect" data-i18n-key="maxTravelTime">최대 이동시간</label><select id="transitTimeSelect" aria-label="이동 시간" data-i18n-aria-label="transitTime"><option value="15" data-i18n-key="transit15">15분 이내</option><option value="20" data-i18n-key="transit20">20분 이내</option><option value="30" data-i18n-key="transit30" selected>30분 이내</option><option value="40" data-i18n-key="transit40">40분 이내</option><option value="45" data-i18n-key="transit45">45분 이내</option><option value="0" data-i18n-key="transitUnlimited">전체 직통</option></select>
 </div>
           <div class="list-toolbar">
-            <input id="placeSearchInput" type="search" placeholder="장소 검색" data-i18n-placeholder="searchPlaces" data-i18n-aria-label="searchPlaces" aria-label="장소 검색" />
             <label class="field-label" for="placeSortSelect" data-i18n-key="sortPlaces">정렬 기준</label><select id="placeSortSelect" data-i18n-aria-label="sortPlaces" aria-label="정렬">
               <option value="default" data-i18n-key="sortDefault">기본순</option>
               <option value="rating-desc" data-i18n-key="sortRating">평점 높은순</option>
@@ -228,6 +229,7 @@
               <span class="badge" data-i18n-key="mapBadgeAddress">Address Check</span>
             </div>
           </div>
+          <div id="browseSummaryBar" hidden><span id="browseSummaryText" aria-live="polite"></span><div id="quickFilterControl" hidden><label for="quickFilterSelect" id="quickFilterLabel">이동시간</label><select id="quickFilterSelect"></select></div><button id="toggleFilterBodyButton" type="button" class="secondary-button"></button><button id="toggleResultsListButton" type="button" class="primary-button"></button><button id="collapseResultsButton" type="button" class="secondary-button" data-i18n-key="collapseResults">지도 닫기</button></div>
           <div id="map" aria-label="맛집 지도" data-i18n-aria-label="mapAriaLabel"></div>
           <div id="travelLegend" aria-live="polite" hidden></div>
         </section>
@@ -243,6 +245,6 @@
     <script defer src="https://unpkg.com/tesseract.js@5/dist/tesseract.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="./config.js"></script>
-    <script type="module" src="./app.js?v=4"></script>
+    <script type="module" src="./app.js?v=5"></script>
   </body>
 </html>

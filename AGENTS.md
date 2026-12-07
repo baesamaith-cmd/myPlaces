@@ -28,6 +28,10 @@ Tests use Node's built-in `node:test` and `node:assert/strict`. Add behavior-foc
 
 UI 및 UX의 개선이 있을 경우 예상되는 모습을 이미지로 만들어서 사용자의 승인을 받고 진행한다.
 
+- 페이지를 처음 열거나 새로고침할 때 로딩 전용 화면, 임시 버튼, 스타일이 적용되기 전의 화면이 잠깐 나타났다 사라지는 등 사용자를 혼란스럽게 하는 현상이 없는지 확인하고 개선한다.
+- JavaScript와 스타일이 적용되는 순서를 고려해 화면을 구성한다. 로딩이 늦거나 실패할 때도 빈 화면 대신 현재 상태와 다음 행동을 이해할 수 있게 안내한다.
+- UI를 변경할 때는 모바일과 데스크톱에서 최초 접속, 새로고침, 느린 네트워크 환경을 확인한다.
+
 ## Commit & Pull Request Guidelines
 
 Recent commits use short, imperative, sentence-style subjects, such as `Add nearby food filter with selectable radius`. Keep each commit focused. Pull requests should explain the user-visible change, list verification performed, link related issues when available, and include screenshots for visual changes.
