@@ -1205,7 +1205,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
   .map-frame { position: relative; gap: 0; }
   #mapPanel { margin-inline: -14px; }
   #mapPanel .map-header { display: none; }
-  #map { height: min(72dvh, 700px); min-height: 440px; border-radius: 0; }
+  #map { height: min(45vh, 420px); height: min(45dvh, 420px); min-height: 0; border-radius: 0; }
   #travelLegend:not([hidden]) { right: 12px; bottom: 30px; left: 12px; padding: 10px 12px; gap: 6px 10px; }
   input,
   select,
