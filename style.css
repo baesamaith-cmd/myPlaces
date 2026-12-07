@@ -744,6 +744,8 @@ summary:focus-visible {
 
 }
 
+.place-list > .place-card { flex: 0 0 auto; }
+
 .place-card.active {
   border-color: #c2410c;
   background: #fffaf5;

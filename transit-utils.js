@@ -47,7 +47,7 @@ export function findDirectTransitPlaces(places, origin, index, options = {}) {
     entry.lines.add(route.line);
     if (minutes < entry.minutes) { entry.route = route; entry.minutes = minutes; }
   };
-  const makeRoute = (kind, line, board, alight, stopCount, walkBoard, walkAlight, pathCoords, minutes) => ({ kind, line, boardName: board[2], alightName: alight[2], stopCount, walkMeters: Math.round(walkBoard + walkAlight), estimatedMinutes: Math.max(1, Math.round(minutes)), pathCoords, originPoint: [origin.lat, origin.lng], boardPoint: board.slice(0, 2), alightPoint: alight.slice(0, 2) });
+  const makeRoute = (kind, line, board, alight, stopCount, walkBoard, walkAlight, pathCoords, minutes) => ({ kind, line, boardName: board[2], alightName: alight[2], stopCount, walkMeters: Math.round(walkBoard + walkAlight), estimatedMinutes: Math.max(1, Math.round(minutes)), exactMinutes: minutes, pathCoords, originPoint: [origin.lat, origin.lng], boardPoint: board.slice(0, 2), alightPoint: alight.slice(0, 2) });
   const walk = (a, b) => distance(a[0], a[1], b[0], b[1]);
   const start = [origin.lat, origin.lng];
   if (mode !== 'rail') {
@@ -97,4 +97,22 @@ export function findDirectTransitPlaces(places, origin, index, options = {}) {
     }
   }
   return [...best].map(([place, { route, lines }]) => ({ ...place, directRoute: { ...route, altLines: [...lines].filter(line => line !== route.line).slice(0, 4) } })).sort((a, b) => a.directRoute.estimatedMinutes - b.directRoute.estimatedMinutes);
+}
+
+export function buildDirectTransitGrid(grid, origin, index, mode = 'all') {
+  if (!grid || !Number.isInteger(grid.rows) || !Number.isInteger(grid.cols) || grid.rows < 1 || grid.cols < 1 ||
+      !Number.isFinite(grid.step) || grid.step <= 0 || !Number.isFinite(grid.min_lat) || !Number.isFinite(grid.min_lng) || grid.unreachable !== 255) throw new Error('Invalid grid');
+  let land;
+  try { land = Uint8Array.from(atob(grid.land_mask), char => char.charCodeAt(0)); }
+  catch { throw new Error('Invalid grid'); }
+  if (land.length !== grid.rows * grid.cols) throw new Error('Invalid grid');
+  const cells = [];
+  for (let cell = 0; cell < land.length; cell++) {
+    if (land[cell] === 1) cells.push({ cell, lat: grid.min_lat + Math.floor(cell / grid.cols) * grid.step, lng: grid.min_lng + (cell % grid.cols) * grid.step });
+  }
+  const minutes = new Uint8Array(land.length).fill(grid.unreachable);
+  for (const result of findDirectTransitPlaces(cells, origin, index, { mode, maxMinutes: 90 })) {
+    minutes[result.cell] = Math.ceil(result.directRoute.exactMinutes);
+  }
+  return { grid, minutes };
 }

@@ -1,4 +1,4 @@
-import { buildTransitIndex, findDirectTransitPlaces } from './transit-utils.js?v=4';
+import { buildTransitIndex, findDirectTransitPlaces, buildDirectTransitGrid } from './transit-utils.js?v=6';
 import { mountAstryxEntry, mountAstryxButtons, unmountAstryxButtons, mountAstryxCard, unmountAstryxCards, mountAstryxFields, mountAstryxCheckbox, updateAstryxCheckboxLabel } from './assets/astryx-entry.js?v=2';
 import { filterPlacesByTravelTime, loadTravelTimeGrid, travelTimeContours } from './travel-time-grid.js?v=4';
 import { fetchOneMapRoute } from './onemap-route.js';
@@ -441,7 +441,16 @@ let filterMode = 'all', originMode = 'gps', browseRequest = 0;
 const transitState = { active: false, mode: null, origin: null, transitMode: 'all', maxMinutes: 30 };
 const travelTimeState = { active: false, origin: null, grid: null, minutes: null, maxMinutes: 30 };
 let transitIndexPromise, transitIndex, transitRouteLayer;
+let directGridPromise;
 let travelAreaLayer, travelAreaRenderer;
+async function loadDirectTransitArea(origin, index, mode) {
+  directGridPromise ||= fetch('./data/reachability/manifest.json').then(response => {
+    if (!response.ok) throw new Error('Direct-transit area unavailable');
+    return response.json();
+  }).catch(error => { directGridPromise = null; throw error; });
+  try { return buildDirectTransitGrid(await directGridPromise, origin, index, mode); }
+  catch (error) { directGridPromise = null; throw error; }
+}
 const nearbyState = { active: false, mode: null, origin: null, radiusMeters: 1000 };
 let nearbyCircleLayer = null;
 let nearbyOriginMarker = null;
@@ -709,12 +718,19 @@ function renderPlaces() {
   travelAreaLayer?.remove();
   travelAreaLayer = null;
   const travelLegend = document.getElementById('travelLegend');
-  travelLegend.hidden = !travelTimeState.active;
-  if (travelTimeState.active) {
+  const areaState = travelTimeState.active ? travelTimeState : transitState.active ? transitState : null;
+  travelLegend.hidden = !areaState;
+  if (transitState.active && !transitState.maxMinutes) {
+    travelLegend.textContent = currentLanguage === 'ko' ? '직통 도달 영역을 보려면 이동시간을 선택해 주세요.' : 'Choose a time limit to see the direct-transit area.';
+  } else if (transitState.active && !transitState.grid) {
+    travelLegend.textContent = currentLanguage === 'ko' ? '직통 도달 영역을 불러오지 못했습니다. 식당 결과는 볼 수 있습니다.' : 'Direct-transit area unavailable. Restaurant results are still available.';
+  } else if (areaState) {
     travelAreaRenderer ||= L.canvas({ padding: 0.5 });
-    const contours = travelTimeContours(travelTimeState.grid, travelTimeState.minutes, travelTimeState.maxMinutes);
+    const contours = travelTimeContours(areaState.grid, areaState.minutes, areaState.maxMinutes);
     const legendTitle = document.createElement('strong');
-    legendTitle.textContent = currentLanguage === 'ko' ? '예상 이동시간' : 'Estimated travel time';
+    legendTitle.textContent = transitState.active
+      ? (currentLanguage === 'ko' ? '직통 예상 이동시간' : 'Estimated direct-transit time')
+      : (currentLanguage === 'ko' ? '예상 이동시간' : 'Estimated travel time');
     const items = contours.map((contour, index) => {
       const item = document.createElement('span');
       const swatch = document.createElement('span');
@@ -728,7 +744,7 @@ function renderPlaces() {
     travelLegend.replaceChildren(legendTitle, ...items, note);
     travelAreaLayer = L.featureGroup(contours.map((contour, index) => ({ contour, color: TRAVEL_COLORS[index] })).reverse()
       .map(({ contour, color }) => L.geoJSON(contour.geometry, { renderer: travelAreaRenderer, style: { stroke: false, fillColor: color, fillOpacity: 0.5 }, interactive: false }))).addTo(map);
-    L.circleMarker(travelTimeState.origin, { radius: 7, color: '#fff', weight: 2, fillColor: '#1d4ed8', fillOpacity: 1 }).addTo(travelAreaLayer);
+    if (travelTimeState.active) L.circleMarker(travelTimeState.origin, { radius: 7, color: '#fff', weight: 2, fillColor: '#1d4ed8', fillOpacity: 1 }).addTo(travelAreaLayer);
   }
   if (transitRouteLayer) transitRouteLayer.clearLayers();
   if (transitState.active) {
@@ -1511,7 +1527,7 @@ function setNearbyStatus(key, params, variant) { setBrowseStatus(key, params, va
 function setTransitStatus(key, params, variant) { setBrowseStatus(key, params, variant); }
 function clearFilters() {
   Object.assign(nearbyState, { active: false, mode: null, origin: null });
-  Object.assign(transitState, { active: false, mode: null, origin: null });
+  Object.assign(transitState, { active: false, mode: null, origin: null, grid: null, minutes: null });
   Object.assign(travelTimeState, { active: false, origin: null, grid: null, minutes: null });
   transitRouteLayer?.clearLayers();
   travelAreaLayer?.remove();
@@ -1590,7 +1606,7 @@ document.getElementById('showAllPlacesButton').addEventListener('click', () => {
 });
 applyBrowseFilterButton.addEventListener('click', async () => {
   const request = ++browseRequest;
-  const mode = filterMode, originChoice = originMode;
+  const mode = filterMode, originChoice = originMode, directMode = transitModeSelect.value;
   browseFilterStatus.hidden = true;
   if (mode === 'all') { clearFilters(); revealResults(); return; }
   applyBrowseFilterButton.disabled = true;
@@ -1617,10 +1633,14 @@ applyBrowseFilterButton.addEventListener('click', async () => {
         transitIndex = await transitIndexPromise;
       } catch { throw new Error('transit'); }
     }
-    let travelData = null;
+    let travelData = null, directArea = null;
     if (mode === 'travel') {
       try { travelData = await loadTravelTimeGrid(origin); }
       catch (error) { throw new Error(error.message === 'travel-origin' ? 'travel-origin' : 'travel-data'); }
+    }
+    if (mode === 'transit') {
+      try { directArea = await loadDirectTransitArea(origin, transitIndex, directMode); }
+      catch { directArea = null; }
     }
     if (request !== browseRequest) return;
     clearFilters();
@@ -1633,7 +1653,7 @@ applyBrowseFilterButton.addEventListener('click', async () => {
       Object.assign(travelTimeState, { active: true, origin, originLabel, maxMinutes: Number(travelTimeSelect.value), ...travelData });
       if (autoSort) placeSortSelect.value = 'duration-asc';
     } else {
-      Object.assign(transitState, { active: true, mode: originChoice, origin, originLabel, transitLabel: transitModeSelect.selectedOptions[0].textContent, timeLabel: transitTimeSelect.selectedOptions[0].textContent, transitMode: transitModeSelect.value, maxMinutes: Number(transitTimeSelect.value) });
+      Object.assign(transitState, { active: true, mode: originChoice, origin, originLabel, transitLabel: transitModeSelect.selectedOptions[0].textContent, timeLabel: transitTimeSelect.selectedOptions[0].textContent, transitMode: directMode, maxMinutes: Number(transitTimeSelect.value), grid: directArea?.grid || null, minutes: directArea?.minutes || null });
       if (autoSort) placeSortSelect.value = 'duration-asc';
     }
     revealResults();
