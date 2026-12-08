@@ -194,7 +194,7 @@ test('place list provides localized search, sorting, and rating controls', () =>
 });
 
 test('entry and unified browse controls start with results and map hidden', () => {
-  for (const id of ['selectedPlacePanel', 'toggleResultsListButton', 'toggleFilterBodyButton', 'browseSummaryBar', 'browseFilterFormBody', 'entryGateSection', 'enterBrowseButton', 'enterRegisterButton', 'browseFilterPanel', 'filterModeGroup', 'originControlGroup', 'originHubSelect', 'applyBrowseFilterButton', 'showAllPlacesButton', 'collapseResultsButton', 'nearbyRadiusSelect', 'transitModeSelect', 'transitTimeSelect']) {
+  for (const id of ['selectedPlacePanel', 'toggleResultsListButton', 'toggleFilterBodyButton', 'browseSummaryBar', 'browseFilterFormBody', 'entryGateSection', 'enterBrowseButton', 'enterRegisterButton', 'browseFilterPanel', 'filterModeGroup', 'originControlGroup', 'originHubSelect', 'applyBrowseFilterButton', 'showAllPlacesButton', 'collapseResultsButton', 'nearbyRadiusSelect', 'transitTimeSelect']) {
     assert.match(html, new RegExp(`id="${id}"`));
   }
   assert.match(html, /id="mapPanel"[^>]*hidden/);
@@ -216,7 +216,7 @@ test('results and quick filters start hidden until the user applies a filter', (
 
 
 test('browse provides closed-place filtering and clustered markers with tooltips', () => {
-  assert.match(html, /id="excludeClosedToggle"[^>]*checked/);
+  assert.doesNotMatch(html, /id="excludeClosedToggle"|id="transitModeSelect"/);
   assert.match(html, /id="selectedPlacePanel"[^>]*hidden/);
   assert.match(appJs, /markerClusterGroup/);
   assert.match(appJs, /marker\.bindTooltip/);

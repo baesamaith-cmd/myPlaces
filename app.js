@@ -366,9 +366,7 @@ const placeList = document.getElementById('placeList');
 const placeCount = document.getElementById('placeCount');
 const placeSearchInput = document.getElementById('placeSearchInput');
 const placeSortSelect = document.getElementById('placeSortSelect');
-const excludeClosedToggle = document.getElementById('excludeClosedToggle');
 const nearbyRadiusSelect = document.getElementById('nearbyRadiusSelect');
-const transitModeSelect = document.getElementById('transitModeSelect');
 const transitTimeSelect = document.getElementById('transitTimeSelect');
 const travelTimeSelect = document.getElementById('travelTimeSelect');
 const browseFilterStatus = document.getElementById('browseFilterStatus');
@@ -687,7 +685,7 @@ function isPlaceCardActionTarget(target) {
 function renderPlaces() {
   const query = placeSearchInput.value.trim().toLocaleLowerCase();
   let filteredPlaces = allPlaces.filter((place) =>
-    (!excludeClosedToggle.checked || !['폐업함', '임시 휴업'].includes(place.category)) && [place.name, place.category, place.address, place.reason].some((value) => String(value || '').toLocaleLowerCase().includes(query))
+    [place.name, place.category, place.address, place.reason].some((value) => String(value || '').toLocaleLowerCase().includes(query))
   );
   if (transitState.active && transitIndex) filteredPlaces = findDirectTransitPlaces(filteredPlaces, transitState.origin, transitIndex, { mode: transitState.transitMode, maxMinutes: transitState.maxMinutes });
   if (travelTimeState.active) filteredPlaces = filterPlacesByTravelTime(filteredPlaces, travelTimeState.grid, travelTimeState.minutes, travelTimeState.maxMinutes);
@@ -1509,7 +1507,6 @@ function updateFilterControls() {
   document.getElementById('travelTimeGroup').hidden = filterMode !== 'travel';
   document.getElementById('transitTimeGroup').hidden = filterMode !== 'transit';
   document.getElementById('travelOptionsGroup').hidden = filterMode !== 'travel';
-  document.getElementById('transitOptionsGroup').hidden = filterMode !== 'transit';
 }
 function revealResults(keepFiltersOpen = false) {
   const refining = !browseSummaryBar.hidden;
@@ -1528,7 +1525,7 @@ document.getElementById('switchToRegisterButton').addEventListener('click', () =
 document.querySelectorAll('.back-to-entry').forEach(button => button.addEventListener('click', () => showView('entry')));
 document.getElementById('filterModeSelect').addEventListener('change', event => { filterMode = event.target.value; updateFilterControls(); applyBrowseFilter(true); });
 document.getElementById('originModeSelect').addEventListener('change', event => { originMode = event.target.value; updateFilterControls(); if (filterMode !== 'all') applyBrowseFilter(true); });
-for (const id of ['originHubSelect', 'nearbyRadiusSelect', 'travelTimeSelect', 'transitModeSelect', 'transitTimeSelect']) {
+for (const id of ['originHubSelect', 'nearbyRadiusSelect', 'travelTimeSelect', 'transitTimeSelect']) {
   document.getElementById(id).addEventListener('change', () => applyBrowseFilter(true));
 }
 document.getElementById('collapseResultsButton').addEventListener('click', () => { browseRequest++; applyBrowseFilterButton.disabled = false; setButtonKey(applyBrowseFilterButton, 'applyBrowse'); setButtonText(applyBrowseFilterButton, t('applyBrowse')); resultsSection.hidden = true; browseSummaryBar.hidden = true; browseFilterFormBody.hidden = false; clearSelectedPlace(); transitRouteLayer?.clearLayers(); setMapVisible(false); });
@@ -1565,7 +1562,7 @@ document.getElementById('showAllPlacesButton').addEventListener('click', () => {
 applyBrowseFilterButton.addEventListener('click', () => applyBrowseFilter());
 async function applyBrowseFilter(keepFiltersOpen = false) {
   const request = ++browseRequest;
-  const mode = filterMode, originChoice = originMode, directMode = transitModeSelect.value;
+  const mode = filterMode, originChoice = originMode, directMode = 'all';
   browseFilterStatus.hidden = true;
   if (mode === 'all') { applyBrowseFilterButton.disabled = false; setButtonKey(applyBrowseFilterButton, 'applyBrowse'); setButtonText(applyBrowseFilterButton, t('applyBrowse')); clearFilters(); revealResults(keepFiltersOpen); return; }
   applyBrowseFilterButton.disabled = true;
@@ -1612,7 +1609,7 @@ async function applyBrowseFilter(keepFiltersOpen = false) {
       Object.assign(travelTimeState, { active: true, origin, originLabel, maxMinutes: Number(travelTimeSelect.value), ...travelData });
       if (autoSort) placeSortSelect.value = 'duration-asc';
     } else {
-      Object.assign(transitState, { active: true, mode: originChoice, origin, originLabel, transitLabel: transitModeSelect.selectedOptions[0].textContent, timeLabel: transitTimeSelect.selectedOptions[0].textContent, transitMode: directMode, maxMinutes: Number(transitTimeSelect.value), grid: directArea?.grid || null, minutes: directArea?.minutes || null });
+      Object.assign(transitState, { active: true, mode: originChoice, origin, originLabel, transitLabel: t('transitAll'), timeLabel: transitTimeSelect.selectedOptions[0].textContent, transitMode: directMode, maxMinutes: Number(transitTimeSelect.value), grid: directArea?.grid || null, minutes: directArea?.minutes || null });
       if (autoSort) placeSortSelect.value = 'duration-asc';
     }
     revealResults(keepFiltersOpen);
@@ -1630,7 +1627,6 @@ async function applyBrowseFilter(keepFiltersOpen = false) {
 
 placeSearchInput.addEventListener('input', () => { if (!mapPanel.hidden) renderPlaces(); });
 placeSortSelect.addEventListener('change', () => { if (!mapPanel.hidden) renderPlaces(); });
-excludeClosedToggle.addEventListener('change', () => { if (!mapPanel.hidden) renderPlaces(); });
 runOcrButton.addEventListener('click', handleRunOcr);
 previewButton.addEventListener('click', handlePreview);
 saveParsedPlaceButton.addEventListener('click', handleSave);

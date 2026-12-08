@@ -197,11 +197,6 @@
             </div>
 
             <div id="travelOptionsGroup" hidden><p class="status-message" data-i18n-key="travelEstimateNote">평일 오전 9시 출발 기준 추정치입니다. 약 500m 격자와 비공식 운행 모형을 사용하며 실시간 운행은 반영하지 않습니다. 데이터 요청 시 출발지의 대략적인 격자 구간이 호스트에 전달됩니다.</p><p class="status-message">Data: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · <a href="https://github.com/Vorld/singapore-gtfs/blob/main/NOTICE.md">Singapore GTFS sources</a> · <a href="https://data.gov.sg/datasets/d_4765db0e87b9c86336792efe8a1f7a66/view">URA planning areas</a></p></div>
-            <div id="transitOptionsGroup" hidden><label class="field-label" for="transitModeSelect" data-i18n-key="transitMode">교통 수단</label><select id="transitModeSelect" aria-label="교통 수단" data-i18n-aria-label="transitMode"><option value="all" data-i18n-key="transitAll">전체</option><option value="bus" data-i18n-key="transitBus">버스</option><option value="rail" data-i18n-key="transitRail">MRT·LRT</option></select>
-
-</div>
-
-            <label class="checkbox-row"><input id="excludeClosedToggle" type="checkbox" checked /> <span data-i18n-key="excludeClosed">폐업·임시휴업 제외</span></label>
             <div class="entry-actions"><button id="applyBrowseFilterButton" type="button" hidden class="primary-button" data-i18n-key="applyBrowse">필터 적용해서 지도와 보기</button><button id="showAllPlacesButton" type="button" class="secondary-button" data-i18n-key="showAll">전체 장소 바로 보기</button></div>
             <p id="browseFilterStatus" class="status-message" aria-live="polite" hidden></p>
             </div>
@@ -254,6 +249,6 @@
     <script defer src="https://unpkg.com/tesseract.js@5/dist/tesseract.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="./config.js"></script>
-    <script type="module" src="./app.js?v=13"></script>
+    <script type="module" src="./app.js?v=14"></script>
   </body>
 </html>
