@@ -50,7 +50,7 @@ export function mountShadcnCheckbox() {
 }
 
 export function mountShadcnButtons(container) {
-  const buttons = [...container.querySelectorAll('button:not(.shadcn-button):not([data-slot="checkbox"]), a.place-action-link:not(.shadcn-button)')];
+  const buttons = [...container.querySelectorAll('button:not(.shadcn-button):not(.place-list-link):not([data-slot="checkbox"]), a.place-action-link:not(.shadcn-button)')];
   const mounts = buttons.map(original => {
     const slot = document.createElement('span');
     slot.className = 'shadcn-slot';

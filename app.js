@@ -1,5 +1,5 @@
 import { buildTransitIndex, findDirectTransitPlaces, buildDirectTransitGrid } from './transit-utils.js?v=6';
-import { mountShadcnButtons, unmountShadcnButtons, mountShadcnCard, unmountShadcnCards, mountShadcnFields, mountShadcnCheckbox, updateShadcnCheckboxLabel } from './assets/shadcn-entry.js?v=3';
+import { mountShadcnButtons, unmountShadcnButtons, mountShadcnCard, unmountShadcnCards, mountShadcnFields, mountShadcnCheckbox, updateShadcnCheckboxLabel } from './assets/shadcn-entry.js?v=4';
 import { filterPlacesByTravelTime, loadTravelTimeGrid, travelTimeContours } from './travel-time-grid.js?v=4';
 import { formatDistance, filterPlacesWithinRadius, getBoundsForRadius } from './geo-utils.js';
 import { buildPlaceRecord, parseRestaurantFields } from './parser.js';
@@ -1474,7 +1474,7 @@ function showView(view, keepMap = false) {
   setMapVisible(keepMap);
   if (view === 'browse') {
     browseSummaryBar.hidden = false;
-    browseFilterFormBody.hidden = true;
+    browseFilterFormBody.hidden = false;
     resultsSection.hidden = false;
     setMapVisible(true);
     renderPlaces();
@@ -1499,7 +1499,7 @@ function clearFilters() {
 function updateFilterControls() {
   document.getElementById('filterModeSelect').value = filterMode;
   document.getElementById('originModeSelect').value = originMode;
-  document.getElementById('originControlGroup').hidden = filterMode === 'all';
+  document.getElementById('originControlGroup').hidden = filterMode === 'all' || originMode === 'gps';
   originHubSelect.hidden = originMode !== 'hub';
   document.getElementById('originHubLabel').hidden = originMode !== 'hub';
   for (const [value, modes] of [['distance-asc', ['radius']], ['duration-asc', ['transit', 'travel']]]) {
@@ -1519,7 +1519,7 @@ function revealResults(keepFiltersOpen = false) {
   const listWasVisible = refining && !resultsSection.hidden;
   resultsSection.hidden = !listWasVisible;
   browseSummaryBar.hidden = false;
-  browseFilterFormBody.hidden = !keepFiltersOpen;
+  browseFilterFormBody.hidden = false;
   setMapVisible(true);
   renderPlaces();
   if (!refining) mobileScroll(mapPanel);
@@ -1620,6 +1620,7 @@ async function applyBrowseFilter(keepFiltersOpen = false) {
     }
     revealResults(keepFiltersOpen);
   } catch (error) {
+    if (request === browseRequest && originChoice === 'gps' && !['travel-origin', 'travel-data', 'transit'].includes(error.message)) document.getElementById('originControlGroup').hidden = false;
     if (request === browseRequest) setBrowseStatus(error.message === 'travel-origin' ? 'travelOriginError' : error.message === 'travel-data' ? 'travelDataError' : error.message === 'transit' ? 'browseTransitError' : 'browseError', {}, 'error');
   } finally {
     if (request === browseRequest) {

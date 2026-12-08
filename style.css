@@ -1395,3 +1395,17 @@ body:has(#browseSection:not([hidden])) .map-badges { display: none; }
 #browseSearchBar select { width: 100%; min-height: 44px; color: #fff; background: #34373d; border: 1px solid #626871; border-radius: 10px; font-size: 16px; }
 #browseSearchBar [data-slot='native-select-wrapper'] { width: 100%; }
 #browseSearchBar input { border-radius: 10px; min-height: 44px; padding: 8px 10px; }
+
+/* Keep search and results within the sidebar and use the full row for each place. */
+#browseSection, #browseSearchBar, #resultsSection, #placeList, .mode-bar { min-width: 0; max-width: 100%; }
+.mode-bar > .shadcn-slot { min-width: 0; flex: 1 1 0; }
+.mode-bar .shadcn-button { width: 100%; }
+#placeList .shadcn-card-slot, #placeList .shadcn-card { width: 100%; min-width: 0; }
+#placeList .place-list-link { width: 100%; border: 0; border-radius: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+#browseSearchBar #toggleFilterBodyButton, #browseSearchBar .shadcn-slot:has(#toggleFilterBodyButton), #browseFilterPanel .filter-intro, #browseFilterPanel .entry-actions { display: none; }
+#browseFilterPanel { padding: 0; border: 0; background: transparent; box-shadow: none; color: var(--text); }
+#browseFilterPanel :is(.field-label, .checkbox-row) { color: var(--text); }
+#browseFilterPanel #browseFilterFormBody { display: block; }
+#browseFilterPanel #browseFilterFormBody[hidden] { display: none; }
+#browseFilterPanel .status-message { margin: 6px 0; }
+#browseFilterPanel #travelOptionsGroup .status-message { font-size: 12px; }
