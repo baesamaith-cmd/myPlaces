@@ -180,9 +180,9 @@
         <div id="browseSection" hidden>
           <div class="mode-bar"><button id="backToEntryButton" type="button" class="secondary-button back-to-entry" data-i18n-key="backToEntry">← 뒤로</button><button id="switchToRegisterButton" type="button" class="secondary-button" data-i18n-key="switchRegister">내 장소 등록하기</button></div>
           <div id="browseSearchBar">
-            <div id="filterModeGroup"><select id="filterModeSelect" aria-label="검색 조건" data-i18n-aria-label="filterModeLabel"><option value="all" data-i18n-key="filterAll">키워드</option><option value="radius" data-i18n-key="filterRadius">거리 반경</option><option value="travel" data-i18n-key="filterTravel">이동 시간 · 환승 포함</option><option value="transit" data-i18n-key="filterTransit">환승 없는 직통</option></select></div>
-            <div id="keywordOptionsGroup"><input id="placeSearchInput" type="search" placeholder="장소 검색" data-i18n-placeholder="searchPlaces" data-i18n-aria-label="searchPlaces" aria-label="장소 검색" /></div>
-            <div id="radiusOptionsGroup" hidden><select id="nearbyRadiusSelect" aria-label="검색 반경" data-i18n-aria-label="nearbyRadius"><option value="500">500m</option><option value="1000" selected>1km</option><option value="2000">2km</option><option value="3000">3km</option><option value="5000">5km</option><option value="10000">10km</option></select></div>
+            <div id="filterModeGroup"><select id="filterModeSelect" aria-label="검색 조건" data-i18n-aria-label="filterModeLabel"><option value="all" data-i18n-key="filterAll">키워드</option><option value="radius" selected data-i18n-key="filterRadius">거리 반경</option><option value="travel" data-i18n-key="filterTravel">이동 시간 · 환승 포함</option><option value="transit" data-i18n-key="filterTransit">환승 없는 직통</option></select></div>
+            <div id="keywordOptionsGroup" hidden><input id="placeSearchInput" type="search" placeholder="장소 검색" data-i18n-placeholder="searchPlaces" data-i18n-aria-label="searchPlaces" aria-label="장소 검색" /></div>
+            <div id="radiusOptionsGroup"><select id="nearbyRadiusSelect" aria-label="검색 반경" data-i18n-aria-label="nearbyRadius"><option value="500">500m</option><option value="1000" selected>1km</option><option value="2000">2km</option><option value="3000">3km</option><option value="5000">5km</option><option value="10000">10km</option></select></div>
             <div id="travelTimeGroup" hidden><select id="travelTimeSelect" aria-label="최대 이동시간" data-i18n-aria-label="maxTravelTime"><option value="15" data-i18n-key="transit15">15분 이내</option><option value="20" data-i18n-key="transit20">20분 이내</option><option value="30" selected data-i18n-key="transit30">30분 이내</option><option value="40" data-i18n-key="transit40">40분 이내</option><option value="45" data-i18n-key="transit45">45분 이내</option><option value="60" data-i18n-key="travel60">60분 이내</option><option value="90" data-i18n-key="travel90">90분 이내</option></select></div>
             <div id="transitTimeGroup" hidden><select id="transitTimeSelect" aria-label="이동 시간" data-i18n-aria-label="transitTime"><option value="15" data-i18n-key="transit15">15분 이내</option><option value="20" data-i18n-key="transit20">20분 이내</option><option value="30" data-i18n-key="transit30" selected>30분 이내</option><option value="40" data-i18n-key="transit40">40분 이내</option><option value="45" data-i18n-key="transit45">45분 이내</option><option value="0" data-i18n-key="transitUnlimited">전체 직통</option></select></div>
 
@@ -249,6 +249,6 @@
     <script defer src="https://unpkg.com/tesseract.js@5/dist/tesseract.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="./config.js"></script>
-    <script type="module" src="./app.js?v=14"></script>
+    <script type="module" src="./app.js?v=15"></script>
   </body>
 </html>

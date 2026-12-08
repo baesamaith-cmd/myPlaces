@@ -431,7 +431,7 @@ function prefersReducedMotion() {
 function mobileScroll(element) {
   if (window.matchMedia('(max-width: 760px)').matches && !isElementComfortablyVisible(element)) element.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
 }
-let filterMode = 'all', originMode = 'gps', browseRequest = 0;
+let filterMode = 'radius', originMode = 'gps', browseRequest = 0;
 const transitState = { active: false, mode: null, origin: null, transitMode: 'all', maxMinutes: 30 };
 const travelTimeState = { active: false, origin: null, grid: null, minutes: null, maxMinutes: 30 };
 let transitIndexPromise, transitIndex, transitRouteLayer;
@@ -1473,6 +1473,7 @@ function showView(view, keepMap = false) {
     resultsSection.hidden = false;
     setMapVisible(true);
     renderPlaces();
+    if (filterMode === 'radius') applyBrowseFilter(true);
   }
 }
 

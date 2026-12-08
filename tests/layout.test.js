@@ -254,6 +254,7 @@ test('mobile gateway opens the list, links to Google Maps and refines travel tim
   const dom = new JSDOM(html, { url: 'http://localhost:8000/', pretendToBeVisual: true });
   for (const key of ['window', 'document', 'HTMLElement', 'Element', 'Node', 'Event', 'MutationObserver', 'getComputedStyle', 'localStorage']) globalThis[key] = dom.window[key];
   Object.defineProperty(globalThis, 'navigator', { value: dom.window.navigator, configurable: true });
+  Object.defineProperty(dom.window.navigator, 'geolocation', { value: { getCurrentPosition: resolve => resolve({ coords: { latitude: 1.3048, longitude: 103.8318 } }) }, configurable: true });
   dom.window.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {} });
   dom.window.HTMLElement.prototype.scrollIntoView = function () {};
   let layer;
@@ -272,6 +273,8 @@ test('mobile gateway opens the list, links to Google Maps and refines travel tim
   };
   await waitFor(() => document.querySelector('#placeList .place-list-link'));
   document.getElementById('enterBrowseButton').click();
+  assert.equal(document.getElementById('filterModeSelect').value, 'radius');
+  await waitFor(() => document.getElementById('browseSummaryText').textContent.includes('1.0km'));
   assert.equal(document.getElementById('mapPanel').hidden, false);
   assert.equal(document.getElementById('resultsSection').hidden, false);
   const link = document.querySelector('#placeList .place-list-link');
@@ -282,6 +285,9 @@ test('mobile gateway opens the list, links to Google Maps and refines travel tim
   assert.equal(document.querySelector('#selectedPlacePanel .directions-action'), null);
   assert.equal(document.querySelector('#selectedPlacePanel .place-edit-button'), null);
   document.getElementById('closeSelectedPlaceButton').click();
+  const initialMode = document.getElementById('filterModeSelect');
+  initialMode.value = 'all';
+  initialMode.dispatchEvent(new Event('change', { bubbles: true }));
   const search = document.getElementById('placeSearchInput');
   search.value = '__no_matching_place__';
   search.dispatchEvent(new Event('input', { bubbles: true }));
