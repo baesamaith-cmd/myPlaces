@@ -1388,3 +1388,10 @@ body:has(#browseSection:not([hidden])) .map-badges { display: none; }
   #mapPanel:has(#browseSummaryBar:not([hidden])) .leaflet-control-zoom { margin: 10px; }
   #resultsSection { padding: 14px; }
 }
+
+/* Keep the selected condition and its value together on small screens. */
+#browseSearchBar > div:not([hidden]) { min-width: 0; flex: 1 1 0; }
+#browseSearchBar #filterModeGroup { display: block; }
+#browseSearchBar select { width: 100%; min-height: 44px; color: #fff; background: #34373d; border: 1px solid #626871; border-radius: 10px; font-size: 16px; }
+#browseSearchBar [data-slot='native-select-wrapper'] { width: 100%; }
+#browseSearchBar input { border-radius: 10px; min-height: 44px; padding: 8px 10px; }

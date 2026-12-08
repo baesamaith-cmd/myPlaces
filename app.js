@@ -1,7 +1,6 @@
 import { buildTransitIndex, findDirectTransitPlaces, buildDirectTransitGrid } from './transit-utils.js?v=6';
-import { mountShadcnButtons, unmountShadcnButtons, mountShadcnCard, unmountShadcnCards, mountShadcnFields, mountShadcnCheckbox, updateShadcnCheckboxLabel } from './assets/shadcn-entry.js?v=2';
+import { mountShadcnButtons, unmountShadcnButtons, mountShadcnCard, unmountShadcnCards, mountShadcnFields, mountShadcnCheckbox, updateShadcnCheckboxLabel } from './assets/shadcn-entry.js?v=3';
 import { filterPlacesByTravelTime, loadTravelTimeGrid, travelTimeContours } from './travel-time-grid.js?v=4';
-import { fetchOneMapRoute } from './onemap-route.js';
 import { formatDistance, filterPlacesWithinRadius, getBoundsForRadius } from './geo-utils.js';
 import { buildPlaceRecord, parseRestaurantFields } from './parser.js';
 import {
@@ -48,7 +47,7 @@ const translations = {
     travelOriginError: '이 위치의 이동시간 데이터가 없습니다. 싱가포르 내 다른 출발지를 선택해 주세요.',
     travelEmpty: '이동시간 안에 일치하는 장소가 없습니다', travelEmptyBody: '시간을 늘리거나 다른 출발지를 선택해 주세요.',
     skipToContent: '본문 바로가기', pageTitle: 'myPlaces — 싱가포르 맛집 지도',
-    filterModeLabel: '검색 조건', originModeLabel: '출발지', originArea: '기준 지역', maxTravelTime: '최대 이동시간', excludeClosed: '폐업·임시휴업 제외', entryTitle: '좋아하는 맛집을 한곳에', enterBrowse: '등록된 장소 보기', enterRegister: '내 장소 등록하기', backToEntry: '← 뒤로', switchBrowse: '등록된 장소 보기', switchRegister: '내 장소 등록하기', filterAll: '전체 · 키워드', filterRadius: '거리 반경', filterTransit: '환승 없는 직통', originGps: '내 현재 위치', originHub: '지역 · 지도 기준', hubTanjong: '탄종파가 · 차이나타운', hubOrchard: '오차드', hubBugis: '부기스', hubMarina: '마리나베이', hubPaya: '파야레바', hubAng: '앙모키오', hubJurong: '주롱 이스트', hubMap: '현재 지도 중심', applyBrowse: '필터 적용해서 지도 보기', showAll: '전체 장소 바로 보기', collapseResults: '지도 닫기', browseLoading: '위치와 데이터를 확인 중…', browseError: '위치를 확인할 수 없습니다. 지역 · 지도 기준으로 전환하거나 다시 시도해 주세요.', browseTransitError: '교통 데이터를 불러올 수 없습니다. 다시 시도해 주세요.',
+    filterModeLabel: '검색 조건', originModeLabel: '출발지', originArea: '기준 지역', maxTravelTime: '최대 이동시간', excludeClosed: '폐업·임시휴업 제외', entryTitle: '좋아하는 맛집을 한곳에', enterBrowse: '등록된 장소 보기', enterRegister: '내 장소 등록하기', backToEntry: '← 뒤로', switchBrowse: '등록된 장소 보기', switchRegister: '내 장소 등록하기', filterAll: '키워드', filterRadius: '거리 반경', filterTransit: '환승 없는 직통', originGps: '내 현재 위치', originHub: '지역 · 지도 기준', hubTanjong: '탄종파가 · 차이나타운', hubOrchard: '오차드', hubBugis: '부기스', hubMarina: '마리나베이', hubPaya: '파야레바', hubAng: '앙모키오', hubJurong: '주롱 이스트', hubMap: '현재 지도 중심', applyBrowse: '필터 적용해서 지도 보기', showAll: '전체 장소 바로 보기', collapseResults: '지도 닫기', browseLoading: '위치와 데이터를 확인 중…', browseError: '위치를 확인할 수 없습니다. 지역 · 지도 기준으로 전환하거나 다시 시도해 주세요.', browseTransitError: '교통 데이터를 불러올 수 없습니다. 다시 시도해 주세요.',
     heroChip: '싱가포르 맛집 지도',
     heroTitle: '맛집 캡처를 지도에 바로 저장하기',
     heroSubtitle: '스크린샷 업로드 → 글자 인식 → 주소 확인 → 저장',
@@ -115,7 +114,6 @@ const translations = {
     placeCount: '{count}개',
     placeActionEdit: '수정하기',
     placeActionView: '구글맵에서 보기',
-    placeActionDirections: '길찾기',
     placeAddressMissing: '주소 정보 없음',
     placeReasonMissing: '저장 이유 없음',
     emptyPlacesTitle: '아직 저장된 장소가 없습니다',
@@ -167,7 +165,7 @@ const translations = {
     travelOriginError: 'No travel-time data is available for this location. Choose another origin in Singapore.',
     travelEmpty: 'No places match this travel time', travelEmptyBody: 'Increase the time limit or choose another origin.',
     skipToContent: 'Skip to main content', pageTitle: 'myPlaces — Singapore Food Map',
-    filterModeLabel: 'Search mode', originModeLabel: 'Starting point', originArea: 'Origin area', maxTravelTime: 'Maximum travel time', excludeClosed: 'Exclude closed places', entryTitle: 'Your favourite places, together', enterBrowse: 'Browse saved places', enterRegister: 'Register a place', backToEntry: '← Back', switchBrowse: 'Browse saved places', switchRegister: 'Register a place', filterAll: 'All · Keyword', filterRadius: 'Distance radius', filterTransit: 'Direct transit', originGps: 'My location', originHub: 'Area / Map', hubTanjong: 'Tanjong Pagar', hubOrchard: 'Orchard', hubBugis: 'Bugis', hubMarina: 'Marina Bay', hubPaya: 'Paya Lebar', hubAng: 'Ang Mo Kio', hubJurong: 'Jurong East', hubMap: 'Map center', applyBrowse: 'Apply & update map', showAll: 'Show all places', collapseResults: 'Close map', browseLoading: 'Checking location and data…', browseError: 'Location unavailable. Switch to Area / Map or try again.', browseTransitError: 'Could not load transit data. Please try again.',
+    filterModeLabel: 'Search mode', originModeLabel: 'Starting point', originArea: 'Origin area', maxTravelTime: 'Maximum travel time', excludeClosed: 'Exclude closed places', entryTitle: 'Your favourite places, together', enterBrowse: 'Browse saved places', enterRegister: 'Register a place', backToEntry: '← Back', switchBrowse: 'Browse saved places', switchRegister: 'Register a place', filterAll: 'Keyword', filterRadius: 'Distance radius', filterTransit: 'Direct transit', originGps: 'My location', originHub: 'Area / Map', hubTanjong: 'Tanjong Pagar', hubOrchard: 'Orchard', hubBugis: 'Bugis', hubMarina: 'Marina Bay', hubPaya: 'Paya Lebar', hubAng: 'Ang Mo Kio', hubJurong: 'Jurong East', hubMap: 'Map center', applyBrowse: 'Apply & update map', showAll: 'Show all places', collapseResults: 'Close map', browseLoading: 'Checking location and data…', browseError: 'Location unavailable. Switch to Area / Map or try again.', browseTransitError: 'Could not load transit data. Please try again.',
     heroChip: 'Singapore Food Map',
     heroTitle: 'Save screenshot finds to your map',
     heroSubtitle: 'Upload a screenshot → read the text → check the address → save',
@@ -234,7 +232,6 @@ const translations = {
     placeCount: '{count} places',
     placeActionEdit: 'Edit',
     placeActionView: 'View on Google Maps',
-    placeActionDirections: 'Directions',
     placeAddressMissing: 'No address provided',
     placeReasonMissing: 'No note provided',
     emptyPlacesTitle: 'No saved places yet',
@@ -771,7 +768,7 @@ function renderPlaces() {
     if (!selected) {
       const travelMinutes = Number.isFinite(place.travelMinutes) ? place.travelMinutes : place.directRoute?.estimatedMinutes;
       const meta = [ratingLabel, place.category, Number.isFinite(place.distanceMeters) ? formatDistance(place.distanceMeters) : '', Number.isFinite(travelMinutes) ? t('travelPlaceMinutes', { minutes: travelMinutes }) : ''].filter(Boolean).map(escapeHtml).join(' · ');
-      return `<a class="place-list-link" href="${escapeHtml(actionLinks.viewUrl)}" target="_blank" rel="noreferrer noopener" aria-label="${escapeHtml(`${place.name} ${t('placeActionView')}`)}"><span class="place-list-icon" aria-hidden="true">⌖</span><span class="place-list-info"><span class="place-list-name">${escapeHtml(place.name)}</span>${meta ? `<span class="place-list-meta">${meta}</span>` : ''}</span><span class="place-list-arrow" aria-hidden="true">↗</span></a>`;
+      return `<button type="button" class="place-list-link" aria-label="${escapeHtml(place.name)}"><span class="place-list-icon" aria-hidden="true">⌖</span><span class="place-list-info"><span class="place-list-name">${escapeHtml(place.name)}</span>${meta ? `<span class="place-list-meta">${meta}</span>` : ''}</span><span class="place-list-arrow" aria-hidden="true">›</span></button>`;
     }
     const hasBadges = Boolean(ratingLabel || place.category || Number.isFinite(place.distanceMeters));
     return `
@@ -808,21 +805,8 @@ function renderPlaces() {
           </span>
           <span>${escapeHtml(t('placeActionView'))}</span>
         </a>
-        <a
-          class="place-action-link secondary-button directions-action"
-          aria-label="${escapeHtml(`${place.name} ${t('placeActionDirections')}`)}"
-          href="${escapeHtml(actionLinks.directionsUrl)}"
-          target="_blank"
-          rel="noreferrer noopener"
-        >
-          <span class="google-maps-icon route" aria-hidden="true">
-            <span class="gm-pin-head"></span>
-            <span class="gm-pin-tail"></span>
-          </span>
-          <span>${escapeHtml(t('placeActionDirections'))}</span>
-        </a>
       </div>
-      ${selected && window.MYPLACES_ROUTE_ENDPOINT && (travelTimeState.active || transitState.active || nearbyState.active) ? `<div class="route-panel"><div class="route-panel-heading">${currentLanguage === 'ko' ? '이동 경로' : 'YOUR ROUTE'}</div><button type="button" class="primary-button show-actual-route"><span>${currentLanguage === 'ko' ? '실제 이동경로 보기' : 'Show route on map'}</span><span aria-hidden="true">↗</span></button><p class="route-privacy">${currentLanguage === 'ko' ? '경로 검색 시 출발지와 목적지가 경로 제공자에게 전달됩니다.' : 'Your origin and destination are shared with the routing provider.'}</p><p class="actual-route-status" role="status"></p></div>` : ''}
+
     `;
 
     }
@@ -853,33 +837,6 @@ function renderPlaces() {
       selectedPlacePanel.hidden = false;
       selectedPlacePanel.querySelector('#closeSelectedPlaceButton').addEventListener('click', () => { clearSelectedPlace(); transitRouteLayer?.clearLayers(); });
       selectedPlacePanel.querySelector('.place-edit-button').addEventListener('click', () => startEditingPlace(place));
-      selectedPlacePanel.querySelector('.show-actual-route')?.addEventListener('click', async event => {
-        const button = event.currentTarget;
-        const status = selectedPlacePanel.querySelector('.actual-route-status');
-        const origin = travelTimeState.origin || transitState.origin || nearbyState.origin;
-        button.disabled = true;
-        status.textContent = currentLanguage === 'ko' ? '경로를 불러오는 중…' : 'Loading route…';
-        try {
-          const route = await fetchOneMapRoute(window.MYPLACES_ROUTE_ENDPOINT, origin, { lat: Number(place.lat), lng: Number(place.lng) });
-          if (!selectedPlacePanel.contains(button)) return;
-          transitRouteLayer ||= L.layerGroup().addTo(map);
-          transitRouteLayer.clearLayers();
-          for (const leg of route.legs) {
-            L.polyline(leg.points, { color: leg.mode === 'WALK' ? '#44403c' : leg.mode === 'BUS' ? '#1d4ed8' : '#0f766e', weight: leg.mode === 'WALK' ? 3 : 5, dashArray: leg.mode === 'WALK' ? '6 8' : null }).addTo(transitRouteLayer);
-          }
-          const estimate = selectedPlacePanel.querySelector('.direct-route-estimate');
-          if (estimate) estimate.hidden = true;
-          const bounds = L.featureGroup(transitRouteLayer.getLayers()).getBounds();
-          if (bounds.isValid()) map.fitBounds(bounds, { paddingTopLeft: [72, 110], paddingBottomRight: [48, 48], animate: false });
-          const summary = Number.isFinite(route.duration) ? (currentLanguage === 'ko' ? `OneMap 경로 · 약 ${Math.ceil(route.duration / 60)}분` : `OneMap route · about ${Math.ceil(route.duration / 60)} min`) : 'OneMap route';
-          const modes = currentLanguage === 'ko' ? { WALK: '도보', BUS: '버스', SUBWAY: '지하철', RAIL: '철도' } : { WALK: 'Walk', BUS: 'Bus', SUBWAY: 'MRT', RAIL: 'Rail' };
-          status.textContent = `${summary} · ${route.legs.map(leg => [modes[leg.mode] || leg.mode, leg.route, leg.from && leg.to ? `(${leg.from} → ${leg.to})` : ''].filter(Boolean).join(' ')).join(' → ')}`;
-        } catch {
-          if (selectedPlacePanel.contains(button)) status.textContent = currentLanguage === 'ko' ? '경로를 불러오지 못했습니다. 구글맵 길찾기를 이용해 주세요.' : 'Route unavailable. Please use Google Maps directions.';
-        } finally {
-          if (selectedPlacePanel.contains(button)) button.disabled = false;
-        }
-      });
       if (place.directRoute && transitRouteLayer) {
         transitRouteLayer.clearLayers();
         const r = place.directRoute;
@@ -905,6 +862,7 @@ function renderPlaces() {
       }
       if (fromList) mobileScroll(mapPanel);
     }
+    item.querySelector('.place-list-link')?.addEventListener('click', () => selectPlace(true));
     item.addEventListener('click', (event) => {
       if (!isPlaceCardActionTarget(event.target)) selectPlace(true);
     });
@@ -1549,7 +1507,10 @@ function updateFilterControls() {
     option.disabled = option.hidden = !modes.includes(filterMode);
   }
   if (filterMode === 'all' && ['distance-asc', 'duration-asc'].includes(placeSortSelect.value)) placeSortSelect.value = 'default';
+  document.getElementById('keywordOptionsGroup').hidden = filterMode !== 'all';
   document.getElementById('radiusOptionsGroup').hidden = filterMode !== 'radius';
+  document.getElementById('travelTimeGroup').hidden = filterMode !== 'travel';
+  document.getElementById('transitTimeGroup').hidden = filterMode !== 'transit';
   document.getElementById('travelOptionsGroup').hidden = filterMode !== 'travel';
   document.getElementById('transitOptionsGroup').hidden = filterMode !== 'transit';
 }

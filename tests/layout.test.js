@@ -53,7 +53,6 @@ test('all non-directions actions share one unified button color treatment', () =
   assert.match(html, /id="syncNowButton"[^>]*class="[^"]*primary-button[^"]*"/, 'shared sync action should use the shared primary button style');
   assert.match(appJs, /class=\"place-edit-button primary-button\"/, 'saved-place edit action should use the shared primary button style');
   assert.match(appJs, /class=\"place-action-link primary-button\"/, 'saved-place view action should use the shared primary button style');
-  assert.match(appJs, /class=\"place-action-link secondary-button directions-action\"/, 'directions action should remain the only secondary-colored action');
   assert.match(html, /data-i18n-key="stepActionHint"/, 'progressive flow should include a consistent tap hint for the next action');
   assert.match(html, /data-i18n-key="ocrStatusIdle"/, 'idle OCR guidance should be localized through a translation key');
 });
@@ -174,7 +173,6 @@ test('app progressively reveals later ingestion steps and uses smartphone-friend
 
 test('saved place cards keep edit and map actions but no delete action', () => {
   assert.match(appJs, /placeActionView/, 'saved place card should expose a localized Google Maps view action');
-  assert.match(appJs, /placeActionDirections/, 'saved place card should expose a localized directions action');
   assert.match(appJs, /placeActionEdit/, 'saved place card should expose a localized edit action');
   assert.doesNotMatch(appJs, /삭제하기/, 'saved place card should not expose delete action text');
   assert.doesNotMatch(appJs, /place-delete-button/, 'saved place card should not render a delete button');
@@ -245,7 +243,7 @@ test('index, css, and app pass Front-End Checklist invariants', () => {
   assert.match(css, /--text-muted:\s*#57534e\b/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(appJs, /prefers-reduced-motion:\s*reduce/);
-  for (const action of ['place-edit-button primary-button', 'place-action-link primary-button', 'place-action-link secondary-button directions-action']) {
+  for (const action of ['place-edit-button primary-button', 'place-action-link primary-button']) {
     const tag = appJs.match(new RegExp(`class="${action}"[^>]*>`));
     assert.ok(tag, `${action} should be present`);
     assert.match(tag[0], /aria-label="\$\{escapeHtml\(`\$\{place\.name\}/);
@@ -278,8 +276,12 @@ test('mobile gateway opens the list, links to Google Maps and refines travel tim
   assert.equal(document.getElementById('mapPanel').hidden, false);
   assert.equal(document.getElementById('resultsSection').hidden, false);
   const link = document.querySelector('#placeList .place-list-link');
-  assert.ok(new URL(link.href).hostname.endsWith('google.com'));
-  assert.equal(link.target, '_blank');
+  link.click();
+  const mapsLink = document.querySelector('#selectedPlacePanel .place-action-link');
+  assert.ok(new URL(mapsLink.href).hostname.endsWith('google.com'));
+  assert.equal(mapsLink.target, '_blank');
+  assert.equal(document.querySelector('#selectedPlacePanel .directions-action'), null);
+  document.getElementById('closeSelectedPlaceButton').click();
   const search = document.getElementById('placeSearchInput');
   search.value = '__no_matching_place__';
   search.dispatchEvent(new Event('input', { bubbles: true }));
@@ -294,6 +296,9 @@ test('mobile gateway opens the list, links to Google Maps and refines travel tim
   const mode = document.getElementById('filterModeSelect');
   mode.value = 'travel';
   mode.dispatchEvent(new Event('change', { bubbles: true }));
+  assert.equal(document.getElementById('keywordOptionsGroup').hidden, true);
+  assert.equal(document.getElementById('travelTimeGroup').hidden, false);
+  assert.equal(document.getElementById('radiusOptionsGroup').hidden, true);
   await waitFor(() => !document.getElementById('travelLegend').hidden);
   assert.equal(document.getElementById('browseFilterFormBody').hidden, false);
   document.getElementById('toggleFilterBodyButton').click();

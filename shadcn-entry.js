@@ -106,7 +106,7 @@ export function mountShadcnFields() {
   const controls = [
     ...document.querySelectorAll('.form-grid > label > input, .form-grid > label > textarea'),
     document.getElementById('placeSearchInput'),
-    ...document.querySelectorAll('#browseFilterPanel select'),
+    ...document.querySelectorAll('#browseFilterPanel select, #browseSearchBar select'),
     document.getElementById('placeSortSelect'),
   ].filter(Boolean);
   const mounts = controls.map(control => {
