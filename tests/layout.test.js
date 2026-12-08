@@ -194,7 +194,7 @@ test('place list provides localized search, sorting, and rating controls', () =>
 });
 
 test('entry and unified browse controls start with results and map hidden', () => {
-  for (const id of ['selectedPlacePanel', 'toggleResultsListButton', 'toggleFilterBodyButton', 'browseSummaryBar', 'browseFilterFormBody', 'entryGateSection', 'enterBrowseButton', 'enterRegisterButton', 'browseFilterPanel', 'filterModeGroup', 'originControlGroup', 'originHubSelect', 'applyBrowseFilterButton', 'showAllPlacesButton', 'collapseResultsButton', 'nearbyRadiusSelect', 'transitTimeSelect']) {
+  for (const id of ['selectedPlacePanel', 'toggleResultsListButton', 'toggleFilterBodyButton', 'browseSummaryBar', 'browseFilterFormBody', 'entryGateSection', 'enterBrowseButton', 'enterRegisterButton', 'browseFilterPanel', 'filterModeGroup', 'originControlGroup', 'originHubSelect', 'applyBrowseFilterButton', 'showAllPlacesButton', 'nearbyRadiusSelect', 'transitTimeSelect']) {
     assert.match(html, new RegExp(`id="${id}"`));
   }
   assert.match(html, /id="mapPanel"[^>]*hidden/);

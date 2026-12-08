@@ -1529,7 +1529,6 @@ document.getElementById('originModeSelect').addEventListener('change', event => 
 for (const id of ['originHubSelect', 'nearbyRadiusSelect', 'travelTimeSelect', 'transitTimeSelect']) {
   document.getElementById(id).addEventListener('change', () => applyBrowseFilter(true));
 }
-document.getElementById('collapseResultsButton').addEventListener('click', () => { browseRequest++; applyBrowseFilterButton.disabled = false; setButtonKey(applyBrowseFilterButton, 'applyBrowse'); setButtonText(applyBrowseFilterButton, t('applyBrowse')); resultsSection.hidden = true; browseSummaryBar.hidden = true; browseFilterFormBody.hidden = false; clearSelectedPlace(); transitRouteLayer?.clearLayers(); setMapVisible(false); });
 toggleFilterBodyButton.addEventListener('click', () => {
   browseFilterFormBody.hidden = !browseFilterFormBody.hidden;
   updateBrowseSummary();
