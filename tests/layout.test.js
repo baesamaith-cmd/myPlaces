@@ -51,7 +51,6 @@ test('all non-directions actions share one unified button color treatment', () =
   assert.match(html, /id="saveParsedPlace"[^>]*class="[^"]*flow-action-button[^"]*primary-button[^"]*"/, 'save action should use the shared primary button style');
   assert.match(html, /id="cancelEditButton"[^>]*class="[^"]*primary-button[^"]*"/, 'cancel edit action should use the shared primary button style');
   assert.match(html, /id="syncNowButton"[^>]*class="[^"]*primary-button[^"]*"/, 'shared sync action should use the shared primary button style');
-  assert.match(appJs, /class=\"place-edit-button primary-button\"/, 'saved-place edit action should use the shared primary button style');
   assert.match(appJs, /class=\"place-action-link primary-button\"/, 'saved-place view action should use the shared primary button style');
   assert.match(html, /data-i18n-key="stepActionHint"/, 'progressive flow should include a consistent tap hint for the next action');
   assert.match(html, /data-i18n-key="ocrStatusIdle"/, 'idle OCR guidance should be localized through a translation key');
@@ -243,7 +242,7 @@ test('index, css, and app pass Front-End Checklist invariants', () => {
   assert.match(css, /--text-muted:\s*#57534e\b/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(appJs, /prefers-reduced-motion:\s*reduce/);
-  for (const action of ['place-edit-button primary-button', 'place-action-link primary-button']) {
+  for (const action of ['place-action-link primary-button']) {
     const tag = appJs.match(new RegExp(`class="${action}"[^>]*>`));
     assert.ok(tag, `${action} should be present`);
     assert.match(tag[0], /aria-label="\$\{escapeHtml\(`\$\{place\.name\}/);
@@ -281,6 +280,7 @@ test('mobile gateway opens the list, links to Google Maps and refines travel tim
   assert.ok(new URL(mapsLink.href).hostname.endsWith('google.com'));
   assert.equal(mapsLink.target, '_blank');
   assert.equal(document.querySelector('#selectedPlacePanel .directions-action'), null);
+  assert.equal(document.querySelector('#selectedPlacePanel .place-edit-button'), null);
   document.getElementById('closeSelectedPlaceButton').click();
   const search = document.getElementById('placeSearchInput');
   search.value = '__no_matching_place__';

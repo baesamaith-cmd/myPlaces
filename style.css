@@ -1409,3 +1409,9 @@ body:has(#browseSection:not([hidden])) .map-badges { display: none; }
 #browseFilterPanel #browseFilterFormBody[hidden] { display: none; }
 #browseFilterPanel .status-message { margin: 6px 0; }
 #browseFilterPanel #travelOptionsGroup .status-message { font-size: 12px; }
+
+#selectedPlacePanel .direct-route-estimate { margin: 16px 0; padding: 16px; border: 1px solid #c6e8e7; border-radius: 14px; background: #f0faf9; }
+#selectedPlacePanel .route-heading { color: #315e5b; font-size: 13px; font-weight: 700; }
+#selectedPlacePanel .place-transit-badge { margin: 8px 0 0; padding: 0; background: transparent; color: #134e4a; font-size: 17px; line-height: 1.45; }
+#selectedPlacePanel .place-transit-route-hint { color: #1c3836; font-size: 14px; line-height: 1.5; }
+#selectedPlacePanel .route-estimate-note { margin: 8px 0 0; color: #526b69; font-size: 12px; line-height: 1.45; }

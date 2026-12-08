@@ -785,11 +785,9 @@ function renderPlaces() {
         </div>
         <div class="place-card-head-actions">
           ${selected ? `<button id="closeSelectedPlaceButton" type="button" class="secondary-button">${currentLanguage === 'ko' ? '닫기' : 'Close'}</button>` : ''}
-          <button type="button" class="place-edit-button primary-button" aria-label="${escapeHtml(`${place.name} ${t('placeActionEdit')}`)}">${escapeHtml(t('placeActionEdit'))}</button>
         </div>
       </div>
-      ${place.directRoute ? `<div class="direct-route-estimate"><div class="place-transit-badge">${escapeHtml(transitBadge(place.directRoute))}</div><p class="place-transit-route-hint">${escapeHtml(transitHint(place.directRoute))}</p>${selected ? `<p class="status-message">${currentLanguage === 'ko' ? '직통 검색의 추정 경로입니다. 기본 선은 정류장을 직선으로 연결합니다.' : 'This direct-route estimate connects stops with straight lines.'}</p>` : ''}</div>` : ''}
-      ${Number.isFinite(place.travelMinutes) ? `<div class="place-transit-badge">${escapeHtml(t('travelPlaceMinutes', { minutes: place.travelMinutes }))}</div>` : ''}
+      ${place.directRoute ? `<section class="direct-route-estimate" aria-label="${currentLanguage === 'ko' ? '이동 노선' : 'Transit route'}"><div class="route-heading">${currentLanguage === 'ko' ? '이렇게 갈 수 있어요' : 'Getting there'}</div><div class="place-transit-badge">${escapeHtml(transitBadge(place.directRoute))}</div><p class="place-transit-route-hint">${escapeHtml(transitHint(place.directRoute))}</p><p class="route-estimate-note">${currentLanguage === 'ko' ? '예상 시간이며 지도 선은 정류장 사이를 직선으로 연결합니다.' : 'Estimated time; map lines connect stops directly.'}</p></section>` : Number.isFinite(place.travelMinutes) ? `<section class="direct-route-estimate"><div class="route-heading">${currentLanguage === 'ko' ? '예상 이동시간' : 'Estimated travel time'}</div><div class="place-transit-badge">${escapeHtml(t('travelPlaceMinutes', { minutes: place.travelMinutes }))}</div></section>` : ''}
       <p class="place-card-note">${escapeHtml(formatPlaceReason(place.reason) || t('placeReasonMissing'))}</p>
       <div class="place-actions">
         <a
@@ -836,7 +834,6 @@ function renderPlaces() {
       mountShadcnButtons(selectedPlacePanel);
       selectedPlacePanel.hidden = false;
       selectedPlacePanel.querySelector('#closeSelectedPlaceButton').addEventListener('click', () => { clearSelectedPlace(); transitRouteLayer?.clearLayers(); });
-      selectedPlacePanel.querySelector('.place-edit-button').addEventListener('click', () => startEditingPlace(place));
       if (place.directRoute && transitRouteLayer) {
         transitRouteLayer.clearLayers();
         const r = place.directRoute;
